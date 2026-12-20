@@ -1,0 +1,6 @@
+levels:
+  - id: L0
+    repos:
+    - incubator-kie
+    slices: 4
+

@@ -1,0 +1,10 @@
+org: kie-overunity
+build:
+  provider: maven
+  java-version: '21'
+
+pipeline: pipeline.yaml
+
+dashboard:
+  backend: github-pages
+  repo: kie-overunity/kie-all
