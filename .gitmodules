@@ -1,3 +1,6 @@
 [submodule "incubator-kie"]
 	path = incubator-kie
 	url = https://github.com/kie-overunity/incubator-kie.git
+[submodule "incubator-kie-tools"]
+	path = incubator-kie-tools
+	url = https://github.com/kie-overunity/incubator-kie-tools.git

@@ -4,3 +4,8 @@ levels:
     - incubator-kie
     slices: 4
 
+  - id: L1
+    depends-on: [L0]
+    stacks:
+      - [incubator-kie-tools]
+
