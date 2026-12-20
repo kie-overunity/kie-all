@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     uses: mdproctor/overunity/.github/workflows/reactor.yml@main
-    secrets: inherit
     with:
       config_path: overunity.yaml
+    secrets:
+      GH_PAT: ${{ secrets.GH_PAT }}
+      DASHBOARD_TOKEN: ${{ secrets.DASHBOARD_TOKEN }}
