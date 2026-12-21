@@ -4,7 +4,7 @@ build:
   java-version: '21'
   artifact-group: org/kie
 
-pipeline: pipeline.yaml
+pipeline: docs/pipeline.yaml
 
 dashboard:
   backend: github-pages
