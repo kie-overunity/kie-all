@@ -2,6 +2,7 @@ org: kie-overunity
 build:
   provider: maven
   java-version: '21'
+  node-version: '24'
   artifact-group: org/kie
 
 pipeline: docs/pipeline.yaml
