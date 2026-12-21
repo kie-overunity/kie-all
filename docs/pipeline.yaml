@@ -6,6 +6,7 @@ levels:
 
   - id: L1
     depends-on: [L0]
+    provider: pnpm
     stacks:
       - [incubator-kie-tools]
 
