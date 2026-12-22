@@ -28,21 +28,10 @@ mkdir -p "$HOME/.m2"
 cat > "$HOME/.m2/settings.xml" << 'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <settings>
-  <servers>
-    <server>
-      <id>github</id>
-      <username>${env.GITHUB_ACTOR}</username>
-      <password>${env.GITHUB_TOKEN}</password>
-    </server>
-    <server>
-      <id>central</id>
-      <username>${env.GITHUB_ACTOR}</username>
-      <password>${env.GITHUB_TOKEN}</password>
-    </server>
-  </servers>
+  <offline>true</offline>
 </settings>
 EOF
-echo "  Maven settings configured with GITHUB_TOKEN"
+echo "  Maven settings: offline mode (using L0 artifacts from ~/.m2)"
 
 # Install all workspace packages
 echo "=== pnpm install ==="
