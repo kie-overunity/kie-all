@@ -1,5 +1,6 @@
 levels:
   - id: L1
+    timeout: 60
     stacks:
       - [incubator-kie]
 
