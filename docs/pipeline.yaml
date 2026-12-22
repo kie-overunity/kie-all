@@ -8,6 +8,6 @@ levels:
     depends-on: [L0]
     provider: pnpm
     build-cmd:
-      incubator-kie-tools: "git -C incubator-kie-tools init && git -C incubator-kie-tools add . && GIT_AUTHOR_NAME=overunity GIT_AUTHOR_EMAIL=ci@overunity.dev GIT_COMMITTER_NAME=overunity GIT_COMMITTER_EMAIL=ci@overunity.dev git -C incubator-kie-tools commit -m snapshot && pnpm -C incubator-kie-tools install && KIE_TOOLS_BUILD__runTests=false KIE_TOOLS_BUILD__buildContainerImages=false pnpm -C incubator-kie-tools -r --filter=!@kie-tools-examples/\* --workspace-concurrency=1 build:prod"
+      incubator-kie-tools: "git -C incubator-kie-tools init && git -C incubator-kie-tools add . && GIT_AUTHOR_NAME=overunity GIT_AUTHOR_EMAIL=ci@overunity.dev GIT_COMMITTER_NAME=overunity GIT_COMMITTER_EMAIL=ci@overunity.dev git -C incubator-kie-tools commit -m snapshot && pnpm -C incubator-kie-tools install && KIE_TOOLS_BUILD__runTests=false KIE_TOOLS_BUILD__buildContainerImages=false pnpm -C incubator-kie-tools -r --filter=!@kie-tools-examples/* --workspace-concurrency=1 build:prod"
     stacks:
       - [incubator-kie-tools]
