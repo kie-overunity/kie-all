@@ -4,7 +4,7 @@ build:
   java-version: '21'
   node-version: '24'
   artifact-group: org/kie
-  flags: "-Dmaven.test.skip=true -DskipITs=true -Denforcer.skip=true --fail-never"
+  flags: "-Dmaven.test.skip=true -DskipITs=true -Denforcer.skip=true -fn"
 
 pipeline: docs/pipeline.yaml
 
