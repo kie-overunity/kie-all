@@ -23,6 +23,27 @@ GIT_AUTHOR_NAME=overunity GIT_AUTHOR_EMAIL=ci@overunity.dev \
 GIT_COMMITTER_NAME=overunity GIT_COMMITTER_EMAIL=ci@overunity.dev \
   git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit — using existing history)"
 
+# Configure Maven to use GITHUB_TOKEN for GitHub Packages (needed by drools-and-kogito)
+mkdir -p "$HOME/.m2"
+cat > "$HOME/.m2/settings.xml" << 'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<settings>
+  <servers>
+    <server>
+      <id>github</id>
+      <username>${env.GITHUB_ACTOR}</username>
+      <password>${env.GITHUB_TOKEN}</password>
+    </server>
+    <server>
+      <id>central</id>
+      <username>${env.GITHUB_ACTOR}</username>
+      <password>${env.GITHUB_TOKEN}</password>
+    </server>
+  </servers>
+</settings>
+EOF
+echo "  Maven settings configured with GITHUB_TOKEN"
+
 # Install all workspace packages
 echo "=== pnpm install ==="
 cd "$TOOLS_DIR"
