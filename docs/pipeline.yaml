@@ -7,6 +7,15 @@ levels:
   - id: L1
     depends-on: [L0]
     provider: pnpm
+    artifact-install:
+      - filter: "org/kie"
+        target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
+      - filter: "org/drools"
+        target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
+      - filter: "org/jbpm"
+        target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
+      - filter: "org/optaplanner"
+        target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
     build-cmd:
       incubator-kie-tools: "bash scripts/build-kie-tools.sh"
     stacks:
