@@ -21,7 +21,7 @@ git -C "$TOOLS_DIR" init
 git -C "$TOOLS_DIR" add .
 GIT_AUTHOR_NAME=overunity GIT_AUTHOR_EMAIL=ci@overunity.dev \
 GIT_COMMITTER_NAME=overunity GIT_COMMITTER_EMAIL=ci@overunity.dev \
-  git -C "$TOOLS_DIR" commit -m "snapshot"
+  git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit — using existing history)"
 
 # Install all workspace packages
 echo "=== pnpm install ==="
