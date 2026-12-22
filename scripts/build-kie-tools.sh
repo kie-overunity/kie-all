@@ -33,14 +33,17 @@ GIT_AUTHOR_NAME=overunity GIT_AUTHOR_EMAIL=ci@overunity.dev \
 GIT_COMMITTER_NAME=overunity GIT_COMMITTER_EMAIL=ci@overunity.dev \
   git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
 
-# Install all workspace packages
+# Install all workspace packages.
+# DROOLS_AND_KOGITO__skip=true: prevents install.js from cleaning the dist
+# folder that overunity's artifact-install step already seeded with L0 Maven
+# artifacts. We write buildInfo.json after install when env module is available.
 echo "=== pnpm install ==="
 cd "$TOOLS_DIR"
-pnpm install
+DROOLS_AND_KOGITO__skip=true pnpm install
 echo "  node_modules bins: $(ls node_modules/.bin/ 2>/dev/null | wc -l | tr -d ' ')"
 
-# Write drools-and-kogito buildInfo.json so it recognises the dist as valid
-# (after pnpm install so the env module is available)
+# Write drools-and-kogito buildInfo.json now that env module is installed.
+# This marks the seeded dist as valid so future builds say "Nothing to do."
 DROOLS_PKG="$TOOLS_DIR/packages/drools-and-kogito"
 DROOLS_BUILDINFO="$DROOLS_PKG/dist/buildInfo.json"
 mkdir -p "$DROOLS_PKG/dist"
@@ -48,9 +51,9 @@ KOGITO_VERSION=$(node -e "try{const e=require('$DROOLS_PKG/env/index.js');consol
 DROOLS_GITREF=$(node -e "try{const e=require('$DROOLS_PKG/env/index.js');console.log(e.env.droolsAndKogito.repos.drools.gitRef)}catch(e){console.log('')}" 2>/dev/null || echo "")
 if [ -n "$KOGITO_VERSION" ] && [ -n "$DROOLS_GITREF" ]; then
   echo "{\"kogitoVersion\":\"$KOGITO_VERSION\",\"droolsRepoGitRef\":\"$DROOLS_GITREF\"}" > "$DROOLS_BUILDINFO"
-  echo "  buildInfo.json written (kogitoVersion=$KOGITO_VERSION)"
+  echo "  buildInfo.json written (kogitoVersion=$KOGITO_VERSION droolsGitRef=$DROOLS_GITREF)"
 else
-  echo "  Warning: could not write buildInfo.json — drools-and-kogito may rebuild from source"
+  echo "  Warning: could not write buildInfo.json — env module unavailable"
 fi
 
 # Build packages (skip examples and container images)
