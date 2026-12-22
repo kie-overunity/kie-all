@@ -5,6 +5,15 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      resume_from:
+        description: 'Resume from level (e.g. L1)'
+        required: false
+        default: ''
+      build_mode:
+        description: 'Build mode'
+        required: false
+        default: 'compile'
 
 permissions:
   contents: write
@@ -16,6 +25,8 @@ jobs:
     uses: mdproctor/overunity/.github/workflows/reactor.yml@main
     with:
       config_path: overunity.yaml
+      resume_from: ${{ inputs.resume_from || '' }}
+      build_mode: ${{ inputs.build_mode || 'compile' }}
     secrets:
       GH_PAT: ${{ secrets.GH_PAT }}
       DASHBOARD_TOKEN: ${{ secrets.DASHBOARD_TOKEN }}
