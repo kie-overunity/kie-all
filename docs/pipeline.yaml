@@ -8,6 +8,6 @@ levels:
     depends-on: [L0]
     provider: pnpm
     build-cmd:
-      incubator-kie-tools: "git -C incubator-kie-tools init && git -C incubator-kie-tools add . && GIT_AUTHOR_NAME=overunity GIT_AUTHOR_EMAIL=ci@overunity.dev GIT_COMMITTER_NAME=overunity GIT_COMMITTER_EMAIL=ci@overunity.dev git -C incubator-kie-tools commit -m snapshot && npm install -g pnpm@10.34.4 --foreground-scripts && pnpm -C incubator-kie-tools install && KIE_TOOLS_BUILD__runTests=false KIE_TOOLS_BUILD__buildContainerImages=false KIE_TOOLS_BUILD__buildExamples=false pnpm -C incubator-kie-tools --filter \"./packages/**\" -r --workspace-concurrency=1 build:prod"
+      incubator-kie-tools: "git -C incubator-kie-tools init && git -C incubator-kie-tools add . && GIT_AUTHOR_NAME=overunity GIT_AUTHOR_EMAIL=ci@overunity.dev GIT_COMMITTER_NAME=overunity GIT_COMMITTER_EMAIL=ci@overunity.dev git -C incubator-kie-tools commit -m snapshot && npm install -g pnpm@10.34.4 --foreground-scripts && echo 'pnpm version:' && pnpm --version && (cd incubator-kie-tools && pnpm install 2>&1 | tail -5) && echo 'bins after install:' && ls incubator-kie-tools/node_modules/.bin/ 2>&1 | wc -l && KIE_TOOLS_BUILD__runTests=false KIE_TOOLS_BUILD__buildContainerImages=false KIE_TOOLS_BUILD__buildExamples=false pnpm -C incubator-kie-tools --filter \"./packages/**\" -r --workspace-concurrency=1 build:prod"
     stacks:
       - [incubator-kie-tools]
