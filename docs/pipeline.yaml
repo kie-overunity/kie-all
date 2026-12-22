@@ -1,11 +1,10 @@
 levels:
-  - id: L0
-    repos:
-    - incubator-kie
-    slices: 4
-
   - id: L1
-    depends-on: [L0]
+    stacks:
+      - [incubator-kie]
+
+  - id: L2
+    depends-on: [L1]
     provider: pnpm
     artifact-install:
       - filter: "org/kie"
