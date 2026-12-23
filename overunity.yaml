@@ -5,7 +5,7 @@ build:
   node-version: '24'
   artifact-group: org/kie
   maven-mirror: ""
-  flags: "-T 1C -DskipTests -DskipITs -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dquarkus.build.skip=true -fn"
+  flags: "-T 1C -DskipTests -DskipITs -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fae"
   maven-version: "3.9.16"
 
 pipeline: docs/pipeline.yaml
