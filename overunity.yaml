@@ -5,7 +5,7 @@ build:
   node-version: '24'
   artifact-group: org/kie
   maven-mirror: ""
-  flags: "-DskipTests -DskipITs=true -Denforcer.skip=true -fn"
+  flags: "-DskipTests -DskipITs=true -Denforcer.skip=true -Dquarkus.build.skip=true -fn"
 
 pipeline: docs/pipeline.yaml
 
