@@ -34,7 +34,10 @@ GIT_COMMITTER_NAME=overunity GIT_COMMITTER_EMAIL=ci@overunity.dev \
 # artifacts. We write buildInfo.json after install when env module is available.
 echo "=== pnpm install ==="
 cd "$TOOLS_DIR"
-DROOLS_AND_KOGITO__skip=true pnpm install
+# Allow drools-and-kogito to run — it transforms 999-SNAPSHOT artifacts from L0
+# into 999-20261203-local versions that maven-base and other packages expect.
+# The 1822 jars seeded from L0 via artifact-install are in its -Dmaven.repo.local.tail.
+DROOLS_AND_KOGITO__skip=false pnpm install
 echo "  node_modules bins: $(ls node_modules/.bin/ 2>/dev/null | wc -l | tr -d ' ')"
 
 # Write drools-and-kogito buildInfo.json now that env module is installed.
