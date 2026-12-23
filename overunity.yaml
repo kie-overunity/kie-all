@@ -4,7 +4,7 @@ build:
   java-version: '21'
   node-version: '24'
   artifact-group: org/kie
-  maven-mirror: "https://maven-central.storage.googleapis.com/maven2"
+  maven-mirror: ""
   flags: "-Dmaven.test.skip=true -DskipITs=true -Denforcer.skip=true -fn"
 
 pipeline: docs/pipeline.yaml
