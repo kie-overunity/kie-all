@@ -17,14 +17,9 @@ echo "  tools dir: $TOOLS_DIR"
 npm install -g pnpm@10.34.4 --foreground-scripts
 echo "  pnpm: $(pnpm --version)"
 
-# Configure Maven offline mode — drools-and-kogito uses L0 artifacts from artifact-install
+# Ensure Maven can access both L0 artifacts (in ~/.m2) and Central (for plugins like maven-help)
+# Do NOT set offline=true — maven-base package runs mvn help:evaluate which needs plugin download
 mkdir -p "$HOME/.m2"
-cat > "$HOME/.m2/settings.xml" << 'EOF'
-<?xml version="1.0" encoding="UTF-8"?>
-<settings>
-  <offline>true</offline>
-</settings>
-EOF
 
 # git init so kie-tools--bootstrap has a git repo context
 git -C "$TOOLS_DIR" init
