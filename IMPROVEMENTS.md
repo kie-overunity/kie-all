@@ -72,7 +72,7 @@ Tekton (simpler, two-file consumer model, same Kubernetes-native target).
 
 - Fork: `kie-overunity/incubator-kie` and `kie-overunity/incubator-kie-tools`
 - Pipeline: L1 (Maven, 864 modules) → L2 (pnpm, 146 packages)
-- L1 flags: `-T 1C -DskipTests -DskipITs -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fn`
+- L1 flags: `-T 1C -DskipTests -DskipITs -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fae`
 - L2 uses `scripts/build-kie-tools.sh` as build-cmd override
 - artifact-install seeds 1822 KIE JARs into drools-and-kogito dist before pnpm install
 - drools-and-kogito transforms 999-SNAPSHOT → 999-local for maven-base compatibility
