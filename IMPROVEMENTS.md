@@ -1,0 +1,78 @@
+# KIE + overunity: Improvements & Opportunities
+
+A living document of improvements overunity brings to the KIE project,
+and future directions. For discussion with the KIE community.
+
+## Current complexity overunity eliminates
+
+These exist because pnpm became the top-level orchestrator and had to
+invent solutions for problems the pipeline model solves by design.
+
+| Current KIE mechanism | Why it exists | overunity replaces it with |
+|---|---|---|
+| `kie-tools--bootstrap` custom CLI | Per-package setup that `pnpm install` can't do | Pipeline level ordering + artifact-install |
+| bun partition scripts + `repo/graph.json` | Affected-package detection for partial builds | overunity build-only-what-changed (future) |
+| `run-script-os` Maven-from-npm wrappers | Calling Maven from inside pnpm lifecycle | Separate Maven level (L1) with proper artifact passing |
+| `drools-and-kogito` bridge package | Wrapping Maven artifacts as npm for the UI | Pipeline L1→L2 artifact-install passes JARs directly |
+| `999-SNAPSHOT` / `999-20261203-local` version hacks | Avoid version conflicts when mixing local and released artifacts | Pipeline guarantees correct artifacts; real versions work |
+| Cross-system version renaming | drools-and-kogito transforms `999-SNAPSHOT` → `999-local` | Not needed when pipeline controls artifact provenance |
+| 500+ line `ci_build.yml` with bun/turbo dance | Custom CI orchestration built on top of GitHub Actions | Two files: `overunity.yaml` + `pipeline.yaml` |
+| `DROOLS_AND_KOGITO__skip` env var logic | Cache management for the bridge package | Not needed without the bridge |
+
+## Immediate wins (pipeline working today)
+
+- **Warm cache** — subsequent builds warm from first run; no re-downloading 864 modules' deps
+- **Resume from failure** — if L2 fails, `resume_from=L2` skips the Maven rebuild entirely
+- **Cross-repo integration** — kie-tools builds against CURRENT incubator-kie, not a published release
+- **Single dashboard** — one view across all repos
+
+## Near-term improvements to implement in overunity
+
+- **Slice L1** (#137 analog) — 864 modules in one job is slow. Slice analysis would split across N parallel runners, reducing from 40+ min to ~10 min
+- **Multi-OS/JVM matrix** (#142) — ubuntu/macos/windows × Java 17/21/25 matrix per level, matching KIE's existing CI
+- **skip-quality-gates config** (#143) — `skip-quality-gates: true` in overunity.yaml instead of manually listing `-Dcheckstyle.skip=true -Dformatter.skip=true` etc.
+- **Build only what changed** — use git diff + Maven `-pl` to build only affected modules (like their current bun partition system, but simpler)
+- **Offline guarantee** — systematically capture ALL Maven artifacts (plugins, extensions, parent POMs) for warm cache; `dependency:go-offline` isn't enough but it's a start
+
+## Drools split (proposed)
+
+The user has proposed splitting Drools out of incubator-kie into its own repo.
+With overunity this becomes natural:
+
+```
+L1: incubator-kie-drools   (Maven, Drools only)
+L2: incubator-kie           (Maven, Kogito/jBPM/OptaPlanner — depends on L1)
+L3: incubator-kie-tools     (pnpm, depends on L2)
+```
+
+Each level caches independently. Drools changes don't trigger full Kogito rebuild.
+
+## Longer-term: desiredstate as deployment layer
+
+casehub's `desiredstate` (Java-based Kubernetes reconciliation, GraalVM native)
+could replace KIE's Go operator + Helm stack:
+
+- **Same reconciliation semantics** as the Go operator, in Java
+- **YAML goal language** more capable than Helm templates, with co-located achieve/rollback
+- **GraalVM native** → fast startup, small footprint, no Go expertise required
+- **Phase 2**: prove casehub-desiredstate can deploy a KIE sandbox environment
+
+## Vision: CI platform beyond GitHub
+
+The core execution engine (bash/Python scripts, provider model, pipeline format)
+is already CI-agnostic. The GitHub Actions YAML is just an adapter layer.
+
+Potential ports: GitLab CI, Jenkins (via plugin), Azure DevOps, Kubernetes-native
+(overunity operator built on casehub-desiredstate's DAG model).
+
+This positions overunity as a credible alternative to Jenkins (zero infra) and
+Tekton (simpler, two-file consumer model, same Kubernetes-native target).
+
+## Notes on current implementation
+
+- Fork: `kie-overunity/incubator-kie` and `kie-overunity/incubator-kie-tools`
+- Pipeline: L1 (Maven, 864 modules) → L2 (pnpm, 146 packages)
+- L1 flags: `-T 1C -DskipTests -DskipITs -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fn`
+- L2 uses `scripts/build-kie-tools.sh` as build-cmd override
+- artifact-install seeds 1822 KIE JARs into drools-and-kogito dist before pnpm install
+- drools-and-kogito transforms 999-SNAPSHOT → 999-local for maven-base compatibility
