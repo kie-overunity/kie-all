@@ -88,10 +88,12 @@ Tool installation requirements should NOT be patched into `build-kie-tools.sh`. 
 ```yaml
 build:
   pre-build-commands:
-    - "which helm-docs || (go install github.com/norwoodj/helm-docs/cmd/helm-docs@v1.13.1 && cp $(go env GOPATH)/bin/helm-docs /usr/local/bin/helm-docs)"
+    - "go install github.com/norwoodj/helm-docs/cmd/helm-docs@v1.13.1 && cp $(go env GOPATH)/bin/helm-docs /usr/local/bin/helm-docs"
 ```
 
 Overunity feature implemented in `d873fb01` — commands run in each level build job BEFORE the main build step.
+
+**IMPORTANT**: Commands must NOT contain `|` or `||` characters. Overunity uses `tr '|' '\n'` to split the command list. Any `|` in a command breaks it into fragments. Use `&&` for chaining and `if/then/fi` instead of `||` for conditional logic.
 
 ## L2 pnpm state
 
