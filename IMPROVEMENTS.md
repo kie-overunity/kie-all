@@ -25,6 +25,31 @@ invent solutions for problems the pipeline model solves by design.
 - **Resume from failure** — if L2 fails, `resume_from=L2` skips the Maven rebuild entirely
 - **Cross-repo integration** — kie-tools builds against CURRENT incubator-kie, not a published release
 - **Single dashboard** — one view across all repos
+- **Compile-then-augment pipeline** — overunity enables a build architecture KIE's CI can't express (see below)
+
+## Compile-then-augment: a build architecture KIE's CI can't express
+
+KIE's current CI is a single Maven invocation — compile, augment, and test all happen together in one pass, either sequentially (push) or limited to a module subset (PR). This is the fundamental constraint.
+
+Quarkus augmentation resolves `*-deployment` extension JARs at build time. In a parallel build, the deployment JARs of one extension may not be installed when another module needs them — a race condition. KIE's CI avoids this by never parallelising the full reactor (sequential push builds) or by using `-pl` to exclude Quarkus app modules from the parallel PR pass.
+
+**What overunity enables:** separating compile from augmentation as distinct pipeline levels:
+
+```
+L1-compile   (parallel, -DskipTests, -Dquarkus.build.skip=true, -Dquarkus.generate-code.skip=true)
+              ↓ all 864 modules compile in ~40 min; all JARs installed in ~/.m2
+L1-augment   (sequential, -DskipTests, Quarkus enabled)
+              ↓ all *-deployment JARs already in ~/.m2 — zero race conditions
+L2-tools     (pnpm, depends on L1-compile artifacts, doesn't need Quarkus augmentation)
+```
+
+**Why this matters:**
+- L1-compile + L2 gives a full end-to-end build in ~40 min (versus KIE's sequential build taking 90+ min)
+- L1-augment can run in parallel with L2 (they don't depend on each other's output)
+- The same pattern applies to ANY annotation processor or code generator that needs a full classpath: compile first, generate after
+- KIE's current CI has no way to express this split — it's a single Maven invocation
+
+This is not a workaround. It's the architecturally correct split that Maven's single-invocation model prevents.
 
 ## Near-term improvements to implement in overunity
 
