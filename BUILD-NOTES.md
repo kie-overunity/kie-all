@@ -53,15 +53,15 @@ The previous "successful" L1 (run 51314008454, commit `ca5366e`) used **`-fn` wi
 
 Earlier sessions hit HTTP 429 rate limits from Maven Central. A Google Maven mirror was tried (`maven-mirror: "https://maven-central.storage-download.googleapis.com/maven2/"`) then removed — it caused its own issues. Current config uses Maven Central directly and relies on GitHub Actions runner IP rotation to avoid rate limits.
 
-### Current flags (not yet proven clean)
+### Current flags — L1 PROVEN CLEAN (exit 0 with -fae)
 
 ```
 -T 1C -DskipTests -DskipITs -Dinvoker.skip=true -Dquarkus.build.skip=true \
--Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true \
--Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fae
+-Dquarkus.generate-code.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true \
+-Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fae
 ```
 
-`-Dquarkus.build.skip=true` does not fix the Quarkus race (see above). The remaining open question: is there a property that skips `quarkus:generate-code`?
+`-Dquarkus.generate-code.skip=true` skips the `quarkus:generate-code` goal, which is where the deployment JAR resolution actually happens. Combined with `quarkus.build.skip=true`, this skips ALL Quarkus Maven plugin processing. First clean L1 exit achieved on run 51605342663.
 
 ### How KIE's own CI handles this
 
@@ -81,6 +81,18 @@ A Quarkus-aware pre-pass level: build all extension deployment modules first, th
 
 Use `setup-java@v6` — matches KIE's actual CI and bundles Maven 3.9.16 (required by KIE). The `maven-version:` input to setup-java@v6 is **ignored** (warning appears in logs). Maven version comes from the bundled version in the action, not this parameter.
 
+## overunity pre-build-commands
+
+Tool installation requirements should NOT be patched into `build-kie-tools.sh`. Use `overunity.yaml`:
+
+```yaml
+build:
+  pre-build-commands:
+    - "which helm-docs || (go install github.com/norwoodj/helm-docs/cmd/helm-docs@v1.13.1 && cp $(go env GOPATH)/bin/helm-docs /usr/local/bin/helm-docs)"
+```
+
+Overunity feature implemented in `d873fb01` — commands run in each level build job BEFORE the main build step.
+
 ## L2 pnpm state
 
 - `artifact-install` in `pipeline.yaml` seeds 1822 KIE JARs → `drools-and-kogito/dist/1st-party-m2/repository`
@@ -89,3 +101,11 @@ Use `setup-java@v6` — matches KIE's actual CI and bundles Maven 3.9.16 (requir
 - `maven-base` previously failed needing `kogito-apps-bom:999-20261203-local` — this is what drools-and-kogito produces
 - Do NOT set `DROOLS_AND_KOGITO__skip=true` — that skips the version transform and downstream packages fail
 - Do NOT set Maven offline mode — `maven-base` runs `mvn help:evaluate` which needs to download the maven-help plugin on first run
+
+### L2 known tool requirements
+
+| Tool | Why | How installed |
+|---|---|---|
+| `helm-docs` v1.13.1 | `runtime-tools-consoles-helm-chart` install script generates Helm chart README | `pre-build-commands` in overunity.yaml via `go install` + copy to `/usr/local/bin` |
+
+The `runtime-tools-consoles-helm-chart` install script does `which helm-docs || go install ...` but the subsequent `execSync` call runs in a new subshell where `$(go env GOPATH)/bin` isn't in PATH. Pre-installing to `/usr/local/bin` before `pnpm install` fixes this.
