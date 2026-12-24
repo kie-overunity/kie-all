@@ -135,3 +135,31 @@ The `pre-build-commands` feature required THREE commits to fully work:
 3. `4d2d4ee6` — fixed key name in `build-level.yml` to use `pre-build-commands` (matching what Unpack config writes to `$GITHUB_OUTPUT`)
 
 **Lesson:** When adding new config keys to overunity, update ALL THREE locations: `read-config.py`, reactor.yml `outputs:` block, AND `build-level.yml` step. The `config_json` passed to level jobs is built from `needs.read-config.outputs`, which only includes explicitly declared outputs.
+## pnpm isolated mode — self-referential package patterns (recurring issue)
+
+Two packages use self-referential paths that break in pnpm isolated mode.
+In isolated mode, a package's `node_modules/` only contains declared dependencies.
+A package can't depend on itself, so `node_modules/@pkg/self/` doesn't exist.
+
+### Pattern: package imports from its own dist/ by package name
+
+**Package:** `packages/envelope-bus` in `kie-overunity/incubator-kie-tools`
+
+`src-tests/messageBusClientApiMock.ts` imports `@kie-tools-core/envelope-bus/dist/api` (self-referential). In isolated mode, this symlink doesn't exist in the package's own `node_modules/`.
+
+**Fix:** Build `envelope-bus` main sources manually before the recursive pnpm build, then exclude it from the recursive build. `build:tests` is never attempted (we don't run tests). See `scripts/build-kie-tools.sh`.
+
+### Pattern: Maven plugin looks for file via node_modules/ self-symlink
+
+**Package:** `packages/maven-base` in `kie-overunity/incubator-kie-tools`
+
+`pom.xml.template` configured `maven-artifact-plugin:check-buildplan` with `issuesFile` at `${session.executionRootDirectory}/node_modules/@kie-tools/maven-base/not-reproducible-plugins.properties`. In isolated mode, `node_modules/@kie-tools/maven-base/` doesn't exist.
+
+**Fix:** Fork patch to `pom.xml.template` — changed path to `${session.executionRootDirectory}/not-reproducible-plugins.properties` (file exists directly in the package directory). Commit `43bce7c` in `kie-overunity/incubator-kie-tools`.
+
+### General rule for future failures
+
+If a pnpm build fails with "cannot find file/module at `...node_modules/@pkg/self/...`" where `pkg` is the same package being built — it's this isolation pattern. Fix by either:
+1. Removing the self-reference (if it's a path in a config file, use direct path)
+2. Building the package manually and excluding from recursive build (if it's a code import)
+
