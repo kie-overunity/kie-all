@@ -55,10 +55,17 @@ else
 fi
 
 # Build packages (skip examples and container images)
+# @kie-tools-core/envelope-bus is excluded from the recursive build because its
+# build:prod includes build:tests which compiles src-tests/ importing from its own
+# dist/ via package name. In pnpm isolated mode the self-referential symlink isn't
+# set up, causing TS2307. We compile it manually (main tsc only) instead.
 echo "=== pnpm build ==="
 KIE_TOOLS_BUILD__runTests=false \
 KIE_TOOLS_BUILD__buildContainerImages=false \
 KIE_TOOLS_BUILD__buildExamples=false \
-  pnpm -r --filter './packages/**' --workspace-concurrency=1 build:prod
+  pnpm -r --filter './packages/**' --filter '!@kie-tools-core/envelope-bus' --workspace-concurrency=1 build:prod
+
+echo "=== envelope-bus compile (tsc only, skipping self-referential build:tests) ==="
+pnpm --filter '@kie-tools-core/envelope-bus' exec -- sh -c 'rimraf dist && tsc -p tsconfig.json'
 
 echo "=== kie-tools build: done ==="
