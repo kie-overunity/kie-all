@@ -109,3 +109,17 @@ Overunity feature implemented in `d873fb01` — commands run in each level build
 | `helm-docs` v1.13.1 | `runtime-tools-consoles-helm-chart` install script generates Helm chart README | `pre-build-commands` in overunity.yaml via `go install` + copy to `/usr/local/bin` |
 
 The `runtime-tools-consoles-helm-chart` install script does `which helm-docs || go install ...` but the subsequent `execSync` call runs in a new subshell where `$(go env GOPATH)/bin` isn't in PATH. Pre-installing to `/usr/local/bin` before `pnpm install` fixes this.
+
+## TypeScript ${configDir} symlink resolution bug — kie-tools fork patch
+
+**Package:** `packages/envelope-bus` in `kie-overunity/incubator-kie-tools`
+
+**Error:** `Cannot find module '@kie-tools-core/envelope-bus/dist/api'` during `build:tests`.
+
+**Root cause:** `packages/tsconfig/tsconfig.json` uses `"outDir": "${configDir}/dist"`. Through a two-level pnpm symlink extends chain (`envelope-bus/tsconfig.json` → `@kie-tools/tsconfig/tsconfig.esm.json` → `@kie-tools/tsconfig/tsconfig.json`), TypeScript 5.9 resolves `${configDir}` to `packages/tsconfig/` (the intermediate config's directory) instead of `packages/envelope-bus/`. So `tsc` outputs to the wrong directory, leaving `dist/` empty.
+
+**Why KIE's own CI doesn't have this problem:** Their CI uses `bun`/`turbo` for orchestration, not `pnpm -r build:prod`. Their toolchain likely handles TypeScript compilation differently, not running `tsc -p tsconfig.json` directly per package.
+
+**Fix applied to fork:** `packages/envelope-bus/tsconfig.json` overrides `outDir: "dist"` and `include: ["src"]` explicitly (without `${configDir}`). Relative paths always resolve correctly from CWD (the package directory). Commit `8a9ed44a` in `kie-overunity/incubator-kie-tools`.
+
+**If this recurs in other packages:** Apply the same override pattern — add `"compilerOptions": { "outDir": "dist" }` and `"include": ["src"]` to the package's `tsconfig.json`. This overrides the base config's `${configDir}` values with unambiguous relative paths.
