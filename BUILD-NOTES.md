@@ -27,7 +27,11 @@ Caused by: ArtifactResolutionException: Could not find artifact
   org.jbpm:jbpm-quarkus-deployment:jar:999-SNAPSHOT in central
 ```
 
-**`-Dquarkus.build.skip=true` does NOT fix this.** It only skips the `quarkus:build` goal. The resolution failure happens in `quarkus:generate-code`, which runs earlier in the lifecycle and has no equivalent skip property. The deployment JAR resolution happens regardless of this flag.
+**`-Dquarkus.build.skip=true` does NOT fix this.** It only skips the `quarkus:build` goal. The resolution failure happens in `quarkus:generate-code`, which runs earlier in the lifecycle.
+
+**`-Dquarkus.generate-code.skip=true`** is the property that skips the `generate-code` goal (alias: `quarkus.prepare.skip`). Together with `quarkus.build.skip=true`, this skips ALL Quarkus Maven plugin processing. Core library modules (drools, jbpm, kie APIs) don't need Quarkus code gen. Quarkus app modules (data-index-service etc.) may fail to compile, but with `-fae` the core JARs still install. Currently being tested (run 51605342663).
+
+**Known upstream status**: Apache KIE PR #7248 added explicit `*-deployment` dependencies to fix ONE ordering issue (`optaplanner-quarkus-deployment` → `explainability-service`). That fix is already in our fork but ~6 more ordering pairs remain unfixed. Sequential builds (no `-T 1C`) are KIE's real answer for the full reactor.
 
 **Race 2 — maven-invoker-plugin sub-builds**
 
