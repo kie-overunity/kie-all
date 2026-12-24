@@ -123,3 +123,13 @@ The `runtime-tools-consoles-helm-chart` install script does `which helm-docs || 
 **Fix applied to fork:** `packages/envelope-bus/tsconfig.json` overrides `outDir: "dist"` and `include: ["src"]` explicitly (without `${configDir}`). Relative paths always resolve correctly from CWD (the package directory). Commit `8a9ed44a` in `kie-overunity/incubator-kie-tools`.
 
 **If this recurs in other packages:** Apply the same override pattern — add `"compilerOptions": { "outDir": "dist" }` and `"include": ["src"]` to the package's `tsconfig.json`. This overrides the base config's `${configDir}` values with unambiguous relative paths.
+
+## overunity pre-build-commands bugs found and fixed
+
+The `pre-build-commands` feature required THREE commits to fully work:
+
+1. `d873fb01` — added parsing in `read-config.py` and step in `build-level.yml`, but used wrong output key name (`OVERUNITY_PRE_BUILD_COMMANDS` instead of `pre-build-commands`)
+2. `fddd7d14` — added `pre-build-commands` to reactor.yml `outputs:` block (without this, the key was invisible to `config_json`)
+3. `4d2d4ee6` — fixed key name in `build-level.yml` to use `pre-build-commands` (matching what Unpack config writes to `$GITHUB_OUTPUT`)
+
+**Lesson:** When adding new config keys to overunity, update ALL THREE locations: `read-config.py`, reactor.yml `outputs:` block, AND `build-level.yml` step. The `config_json` passed to level jobs is built from `needs.read-config.outputs`, which only includes explicitly declared outputs.
