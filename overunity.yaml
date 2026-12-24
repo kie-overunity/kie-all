@@ -7,6 +7,8 @@ build:
   maven-mirror: ""
   flags: "-T 1C -DskipTests -DskipITs -Dinvoker.skip=true -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fae"
   maven-version: "3.9.16"
+  pre-build-commands:
+    - "which helm-docs || (go install github.com/norwoodj/helm-docs/cmd/helm-docs@v1.13.1 && cp $(go env GOPATH)/bin/helm-docs /usr/local/bin/helm-docs)"
 
 pipeline: docs/pipeline.yaml
 
