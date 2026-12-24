@@ -54,11 +54,24 @@ else
   echo "  Warning: could not write buildInfo.json — env module unavailable"
 fi
 
+# @kie-tools-core/envelope-bus has src-tests/ that import from themselves via
+# @kie-tools-core/envelope-bus/dist/api — a self-referential package import.
+# In pnpm isolated mode, a package's own node_modules/ doesn't include itself,
+# so tsc during build:tests cannot resolve the import (TS2307).
+# Fix: compile main sources manually (creates dist/), then exclude from recursive
+# build so build:tests is never attempted. We don't run tests anyway.
+echo "=== build envelope-bus (main sources only) ==="
+cd "$TOOLS_DIR/packages/envelope-bus"
+npx rimraf dist
+npx tsc -p tsconfig.json
+cd "$TOOLS_DIR"
+
 # Build packages (skip examples and container images)
+# envelope-bus excluded — built above without the failing build:tests step
 echo "=== pnpm build ==="
 KIE_TOOLS_BUILD__runTests=false \
 KIE_TOOLS_BUILD__buildContainerImages=false \
 KIE_TOOLS_BUILD__buildExamples=false \
-  pnpm -r --filter './packages/**' --workspace-concurrency=1 build:prod
+  pnpm -r --filter './packages/**' --filter '!@kie-tools-core/envelope-bus' --workspace-concurrency=1 build:prod
 
 echo "=== kie-tools build: done ==="
