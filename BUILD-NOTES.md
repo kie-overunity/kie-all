@@ -27,7 +27,7 @@ Caused by: ArtifactResolutionException: Could not find artifact
   org.jbpm:jbpm-quarkus-deployment:jar:999-SNAPSHOT in central
 ```
 
-Fix: `-Dquarkus.build.skip=true` — skips Quarkus augmentation entirely. Produces valid Maven JARs, not Quarkus-deployable applications, but L2 (pnpm) doesn't need Quarkus augmentation.
+**`-Dquarkus.build.skip=true` does NOT fix this.** It only skips the `quarkus:build` goal. The resolution failure happens in `quarkus:generate-code`, which runs earlier in the lifecycle and has no equivalent skip property. The deployment JAR resolution happens regardless of this flag.
 
 **Race 2 — maven-invoker-plugin sub-builds**
 
@@ -39,13 +39,25 @@ Fix: `-Dinvoker.skip=true` — the invoker-plugin equivalent of `-DskipTests`. C
 
 Maven's reactor ordering guarantees deployment JARs are installed before anything that uses them. This eliminates both race conditions. But 864 modules sequentially takes 2–4 hours vs ~40 min with `-T 1C`. Within the 6-hour Actions limit but impractical for iteration.
 
-### Current working flags
+### Status: no clean L1 exit achieved yet with -fae
+
+The previous "successful" L1 (run 51314008454, commit `ca5366e`) used **`-fn` with no `-T 1C`**. It was not a true success — `-fn` masked all Quarkus deployment JAR failures. Those failures have always existed; we just couldn't see them.
+
+**No run has ever exited L1 cleanly with `-fae`.** The Quarkus deployment JAR race is the remaining blocker.
+
+### Maven Central rate limiting
+
+Earlier sessions hit HTTP 429 rate limits from Maven Central. A Google Maven mirror was tried (`maven-mirror: "https://maven-central.storage-download.googleapis.com/maven2/"`) then removed — it caused its own issues. Current config uses Maven Central directly and relies on GitHub Actions runner IP rotation to avoid rate limits.
+
+### Current flags (not yet proven clean)
 
 ```
 -T 1C -DskipTests -DskipITs -Dinvoker.skip=true -Dquarkus.build.skip=true \
 -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true \
 -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fae
 ```
+
+`-Dquarkus.build.skip=true` does not fix the Quarkus race (see above). The remaining open question: is there a property that skips `quarkus:generate-code`?
 
 ### How KIE's own CI handles this
 
