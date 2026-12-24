@@ -32,6 +32,19 @@ GIT_COMMITTER_NAME=overunity GIT_COMMITTER_EMAIL=ci@overunity.dev \
 # DROOLS_AND_KOGITO__skip=true: prevents install.js from cleaning the dist
 # folder that overunity's artifact-install step already seeded with L0 Maven
 # artifacts. We write buildInfo.json after install when env module is available.
+# Pre-install helm-docs so runtime-tools-consoles-helm-chart install script finds it.
+# That script does `which helm-docs || go install ...` but the go bin path isn't in
+# PATH for the subsequent execSync that actually runs helm-docs. Installing here first
+# into /usr/local/bin ensures it's globally accessible.
+echo "=== installing helm-docs ==="
+if ! command -v helm-docs &>/dev/null; then
+  go install github.com/norwoodj/helm-docs/cmd/helm-docs@v1.13.1
+  cp "$(go env GOPATH)/bin/helm-docs" /usr/local/bin/helm-docs
+  echo "  helm-docs installed: $(helm-docs --version)"
+else
+  echo "  helm-docs already available: $(helm-docs --version)"
+fi
+
 echo "=== pnpm install ==="
 cd "$TOOLS_DIR"
 # Allow drools-and-kogito to run — it transforms 999-SNAPSHOT artifacts from L0
