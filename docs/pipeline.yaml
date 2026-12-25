@@ -42,6 +42,6 @@ levels:
     depends-on: [L2]
     timeout: 90
     build-cmd:
-      incubator-kie: "MAVEN_OPTS='-Xmx5g -XX:+UseG1GC' mvn -fae -DskipTests -DskipITs -Dinvoker.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dquarkus.container-image.build=false install"
+      incubator-kie: "MAVEN_OPTS='-Xmx3g -XX:+UseG1GC' mvn -fae -DskipTests -DskipITs -Dinvoker.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dquarkus.container-image.build=false install"
     stacks:
       - [incubator-kie]
