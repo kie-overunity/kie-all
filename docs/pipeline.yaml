@@ -10,6 +10,13 @@ levels:
 
   - id: L1
     timeout: 30
+    # -am: also-make ensures inherited plugin-dep modules (e.g. optaplanner-ide-config used
+    # by formatter-maven-plugin) are built on the SAME runner before the modules that need them.
+    # Maven resolves plugin deps during initialization (before skip flags apply), so the
+    # plugin dep JAR must be in ~/.m2 on the SAME runner. -am is the simplest guarantee.
+    # Overhead is minimal at the topological root level (only a few plugin-dep modules).
+    # L2 (chain modules) does NOT need -am — L1 provides all needed JARs.
+    level-flags: "-am -fae -DskipTests -DskipITs -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true -Dinvoker.skip=true -Darchetype.test.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true"
     stacks:
       - repos: [incubator-kie]
         name: topo-roots-a
