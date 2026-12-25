@@ -41,12 +41,15 @@ levels:
         name: topo-chains-d
         extra-args: "-pl drools-beliefs,drools-decisiontables,drools-examples,drools-legacy-test-util,drools-serialization-protobuf,drools-xml-support,kie-maven-plugin,kogito-apps-bom,kogito-grafana-api,optaplanner-examples"
 
-  # === AUGMENTATION: Quarkus augmentation (sequential, depends on all compile levels) ===
-  # All *-deployment JARs present in ~/.m2 from L1+L2; no race conditions.
+  # === AUGMENTATION: Quarkus augmentation, parallel with -T 1C ===
+  # All *-deployment JARs are pre-installed in ~/.m2 from L1+L2 before this level starts.
+  # The race condition in KIE's monolithic CI (augment starts before deploy JARs are installed)
+  # does NOT apply here — our separated pipeline guarantees all JARs exist first.
+  # Augmentation only reads from ~/.m2; each module writes to its own target/ — no shared state.
   - id: L3
     depends-on: [L2]
     timeout: 60
-    level-flags: "-fae -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dmaven.assembly.skip=true -Dquarkus.container-image.build=false"
+    level-flags: "-T 1C -fae -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dmaven.assembly.skip=true -Dquarkus.container-image.build=false"
     stacks:
       - [incubator-kie]
 
