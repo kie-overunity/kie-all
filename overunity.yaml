@@ -8,6 +8,13 @@ build:
   flags: "-T 1C -DskipTests -DskipITs -Dinvoker.skip=true -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fae"
   maven-version: "3.9.16"
 
+  # Set Maven heap for all level jobs via GITHUB_ENV so it persists to the Build step.
+  # L2 Quarkus augmentation of large modules (e.g. kogito-addons-quarkus-data-index-jpa)
+  # OOMs at the default JVM heap (~1.75GB on 7GB runners) during jar plugin execution.
+  # 5g leaves ~2GB for the OS and other processes on the ubuntu-latest runner.
+  pre-build-commands:
+    - "echo 'MAVEN_OPTS=-Xmx5g -XX:+UseG1GC' >> $GITHUB_ENV"
+
   # Pre-warm Maven plugin JARs for drools-and-kogito's internal Maven build.
   # drools-and-kogito (a pnpm package) runs `mvn deploy` against dist-tmp/ POMs
   # during pnpm install. Those POMs use the same plugin versions as incubator-kie.
