@@ -1,51 +1,50 @@
 levels:
-  # L1: compile all 864 modules, sliced across 4 parallel runners.
-  # generate-slices.py auto-detects base modules (depended on by >2 others),
-  # builds them in prepare, then distributes independent modules to 4 slice jobs.
-  # Expected: ~17m sequential → ~5m parallel (4 runners × ~216 modules each).
+  # L1: compile all KIE modules, sliced across 4 parallel runners.
+  # generate-slices.py auto-detects base modules, builds them in prepare,
+  # distributes independent modules to 4 slice jobs via -pl -am.
+  # Timing: ~17m sequential → ~3.5m sliced (4 runners).
   - id: L1
     timeout: 30
     repos: [incubator-kie]
     slices: 4
 
-  # L2: two parallel stacks — Quarkus augmentation + pnpm tools.
-  # Both depend on L1 JARs only. reactor.yml runs them as parallel matrix jobs.
-  #
-  # Stack A — Quarkus augmentation (Maven, sequential, no -T 1C):
-  #   All *-deployment JARs are in ~/.m2 from L1; no race conditions.
-  #   Skips assembly — that's L3's job.
-  #
-  # Stack B — pnpm tools (incubator-kie-tools):
-  #   Needs L1 JARs (org/kie, org/jbpm, org/drools, org/optaplanner) via artifact-install.
-  #   Does NOT need Quarkus-augmented JARs — runs in parallel with augmentation.
-  #
-  # Wall-clock: max(augment ~15m, pnpm ~41m) = ~41m instead of 15m + 41m = 56m sequential.
+  # L2: Quarkus augmentation — sequential (no -T 1C), all JARs present.
+  # Skips assembly — that's L4's job.
+  # Timing: ~15m.
   - id: L2
     depends-on: [L1]
-    timeout: 120
+    timeout: 60
     level-flags: "-fae -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dmaven.assembly.skip=true -Dquarkus.container-image.build=false"
     stacks:
-      # Stack A: Quarkus augmentation (Maven provider, uses level-flags above)
       - [incubator-kie]
-      # Stack B: pnpm tools (pnpm provider ignores Maven level-flags)
-      - repos: [incubator-kie-tools]
-        name: pnpm-tools
-        provider: pnpm
-        artifact-install:
-          - filter: "org/kie"
-            target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
-          - filter: "org/drools"
-            target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
-          - filter: "org/jbpm"
-            target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
-          - filter: "org/optaplanner"
-            target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
-        build-cmd:
-          incubator-kie-tools: "bash scripts/build-kie-tools.sh"
 
-  # L3: assembly and packaging — depends on L2 augmented JARs.
-  # MAVEN_OPTS=5g set globally via pre-build-commands in overunity.yaml.
+  # L3: pnpm build (incubator-kie-tools), sliced across 4 parallel runners.
+  # Needs L1 JARs only (not Quarkus-augmented JARs).
+  # generate-slices.py uses pnpm provider: discovers packages via pnpm-workspace.yaml,
+  # builds dependency graph from package.json, assigns to N balanced slices.
+  # Timing: ~41m serial → ~10m sliced (4 runners × ~36 packages each).
   - id: L3
+    depends-on: [L1]
+    timeout: 60
+    repos: [incubator-kie-tools]
+    slices: 4
+    provider: pnpm
+    artifact-install:
+      - filter: "org/kie"
+        target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
+      - filter: "org/drools"
+        target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
+      - filter: "org/jbpm"
+        target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
+      - filter: "org/optaplanner"
+        target: "incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository"
+    build-cmd:
+      incubator-kie-tools: "bash scripts/build-kie-tools.sh"
+
+  # L4: assembly and packaging — depends on L2 augmented JARs.
+  # MAVEN_OPTS=5g set globally via pre-build-commands in overunity.yaml.
+  # Timing: ~22m.
+  - id: L4
     depends-on: [L2]
     timeout: 90
     build-cmd:
