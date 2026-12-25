@@ -49,6 +49,31 @@ invent solutions for problems the pipeline model solves by design.
 | 500+ line `ci_build.yml` with bun/turbo dance | Custom CI orchestration built on top of GitHub Actions | Two files: `overunity.yaml` + `pipeline.yaml` |
 | `DROOLS_AND_KOGITO__skip` env var logic | Cache management for the bridge package | Not needed without the bridge |
 
+## Reliability — the other half of the value
+
+Speed is what gets attention. Reliability is what makes the daily developer experience better.
+
+**KIE's monolithic CI failure modes:**
+- Any failure anywhere → restart the entire 90m build from scratch
+- Failure buried across 864 modules in a single log
+- Infrastructure transients (OOM, CDN 503, corrupt JAR) → lose the full 90m
+- No way to skip unchanged work
+
+**overunity pipeline reliability:**
+
+| Feature | What it does |
+|---|---|
+| **Isolated failures** | L4 assembly OOMs? `resume_from=L4` retries only 17m, not 90m |
+| **Self-healing** | `run-with-progress.sh` auto-classifies and retries infrastructure failures: corrupt JAR, CDN 503, OOM, disk full, lock contention |
+| **Clear attribution** | Dashboard shows exactly which module in which level failed — not buried in a monolithic log |
+| **Artifact retention** | Each level's output preserved 24h; debug any level independently |
+| **Incremental builds** | Changed only pnpm code? `resume_from=L3` skips compile and augment entirely |
+| **Parallel failure isolation** | A failing module in one parallel stack doesn't affect other stacks running simultaneously |
+
+**The developer experience difference:** A developer discovers their change broke assembly after 30m (not 90m), and can re-run just assembly (`resume_from=L4`) in 17m. The feedback loop collapses from 2-3 hours to under an hour.
+
+**Reliability of the pipeline itself:** overunity manages concurrency (one run at a time), warm cache validation (verify JARs before trusting them), and submodule pinning. KIE's CI has ad-hoc workarounds for each of these.
+
 ## Immediate wins (proven in production)
 
 - **Warm cache** — L1 is fully offline after first run; 864 Maven modules with zero Central downloads
