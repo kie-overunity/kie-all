@@ -215,6 +215,150 @@ L2 (pnpm, 146 packages): **fully offline** (as of 2026-12-25) — all external d
 
 These features are in overunity core (`mdproctor/overunity` issues #144, #145, #146). Reproducible from scratch — `overunity.yaml` is the single source of truth, no custom scripts needed.
 
+## Rebuilding from scratch — complete recipe
+
+This section is the complete recipe for a new adopter (or for us when we redo
+this once the installer is improved). Follow in order. Nothing should need
+discovery — this is the full accumulated knowledge.
+
+### Prerequisites
+
+**overunity version:** All features used here are on `mdproctor/overunity` main.
+Minimum commits required:
+- `artifact-sweep-path` for multi-group Maven artifact collection
+- `--pipeline-fragment --collapse` in `generate-slices.py` for topological analysis
+- `prefix match` in `provider_module_graph` for cross-group dependency detection
+- `level4 needs: [level2]` in `reactor.yml` for L3∥L4 parallelism
+- `always checkout overunity scripts` in `build-level.yml` (no stale cache)
+- `-am` added to slice builds for plugin dependency resolution
+
+Check all these are on the main branch before starting.
+
+### Step 0: Fork the KIE repos
+
+Create a GitHub org (e.g. `your-org`). Fork:
+- `apache/incubator-kie` → `your-org/incubator-kie`
+- `apache/incubator-kie-tools` → `your-org/incubator-kie-tools`
+
+Create `your-org/kie-all` as a new repo containing:
+- `overunity.yaml` (copy from this repo, update `org:` field)
+- `docs/pipeline.yaml` (copy from this repo)
+- `.github/workflows/ci.yml` (one-liner calling reactor.yml)
+- `BUILD-NOTES.md` (this file)
+
+Add submodules:
+```bash
+git submodule add https://github.com/your-org/incubator-kie.git incubator-kie
+git submodule add https://github.com/your-org/incubator-kie-tools.git incubator-kie-tools
+```
+
+### Step 1: Apply fork patches
+
+See **Fork maintenance** section above. Required patches:
+- `incubator-kie`: `recompressZippedFiles=false` in jobs-service-inmemory assembly pom
+- `incubator-kie-tools`: `packages/envelope-bus/tsconfig.json` outDir fix
+- `incubator-kie-tools`: `packages/maven-base/install.js` self-symlink fix
+
+### Step 2: Configure overunity.yaml
+
+Key fields that differ per org:
+```yaml
+org: your-org                   # GitHub org name
+build:
+  artifact-group: org/kie       # Maven group path (narrow — for warm cache exclude)
+  artifact-sweep-path: org      # Broad sweep (captures org/kie + org/jbpm + org/drools + org/optaplanner)
+  pre-build-commands:
+    - "echo 'MAVEN_OPTS=-Xmx5g -XX:+UseG1GC' >> $GITHUB_ENV"
+dashboard:
+  backend: github-pages
+  repo: your-org/kie-all        # Update to your org
+```
+
+### Step 3: Regenerate the topological compile levels (pipeline.yaml L1+L2)
+
+The L1 and L2 stacks in `docs/pipeline.yaml` are auto-generated from the
+incubator-kie module structure. When the module structure changes, regenerate:
+
+```bash
+cd kie-all
+git submodule update --init incubator-kie  # must be checked out
+
+OVERUNITY_BUILD_PROVIDER=maven python3 .overunity/scripts/generate-slices.py \
+  --pipeline-fragment --collapse \
+  --pipeline docs/pipeline.yaml \
+  --config overunity.yaml \
+  --max-runners 4 \
+  --start-level 1 \
+  --level L1
+```
+
+Paste the output L1-compile and L2-compile fragment into `docs/pipeline.yaml`,
+renaming the level IDs from `L1-compile`/`L2-compile` to `L1`/`L2`.
+
+**Expected output:** 2 levels (58 root modules → 4 runners, 40 chain modules → 4 runners).
+If you see `1 topological level`, the dependency graph isn't working —
+check that `artifact-sweep-path: org` is in `overunity.yaml`.
+
+### Step 4: GitHub Pages for dashboard
+
+```bash
+# Create gh-pages branch with dashboard HTML
+cd /tmp && mkdir kie-pages && cd kie-pages
+git init && git checkout --orphan gh-pages
+cp path/to/overunity/scripts/backends/dashboard/github-pages/index.html .
+touch .nojekyll
+git add . && git commit -m "chore: initialise gh-pages dashboard"
+git remote add origin https://github.com/your-org/kie-all.git
+git push origin gh-pages
+
+# Enable Pages
+gh api --method POST repos/your-org/kie-all/pages \
+  -f 'source[branch]=gh-pages' -f 'source[path]=/'
+```
+
+Dashboard at: `https://your-org.github.io/kie-all/`
+
+### Step 5: GitHub Actions secrets
+
+| Secret | Value | Purpose |
+|---|---|---|
+| `GH_PAT` | Personal access token with `repo` + `packages:read` | Push to gh-pages, cross-repo artifacts |
+
+### Step 6: First full run
+
+```bash
+gh workflow run ci.yml --repo your-org/kie-all
+```
+
+**MUST be a full run** — do not use `resume_from`. The first run seeds:
+- Warm dependency cache (302MB of Maven JARs + pnpm node_modules)
+- Playwright browser cache
+- helm-docs binary cache
+
+After the first run, `resume_from=L3` (or later) is safe for iterating.
+
+### Step 7: Verify zero external downloads
+
+After the first run succeeds, trigger `resume_from=L2` and check L2's logs:
+- No `Downloading from` lines during the Maven build
+- `helm-docs: restored from binary cache` in Build step
+- `Cache hit for: kie-playwright-browsers-Linux` in Build step
+
+If any downloads appear, add the missing deps to `warm-maven-poms` or
+`warm-binaries` in `overunity.yaml`.
+
+### Expected timings after full setup
+
+| Level | Jobs | Time |
+|---|---|---|
+| L1 (topo roots, 4×) | 4 runners | ~2m |
+| L2 (topo chains, 4×) | 4 runners | ~3m |
+| L3 augment (-T 1C) ∥ L4 pnpm (sliced 4×) ∥ unit tests (8×) | parallel | ~12m |
+| L5 assembly | 1 runner | ~17m |
+| **Total** | | **~34m** |
+
+---
+
 ## First-time repository setup checklist
 
 Steps required when creating a new kie-all-style repo from scratch. These are
