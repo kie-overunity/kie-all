@@ -11,7 +11,7 @@ levels:
   - id: L2
     depends-on: [L1]
     timeout: 120
-    level-flags: "-fae -DskipTests -DskipITs -Dinvoker.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true"
+    level-flags: "-fae -DskipTests -DskipITs -Dinvoker.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dmaven.assembly.skip=true -Dquarkus.container-image.build=false"
     stacks:
       - [incubator-kie]
 
