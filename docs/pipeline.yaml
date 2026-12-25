@@ -40,6 +40,14 @@ levels:
       - repos: [incubator-kie]
         name: topo-chains-d
         extra-args: "-pl drools-beliefs,drools-decisiontables,drools-examples,drools-legacy-test-util,drools-serialization-protobuf,drools-xml-support,kie-maven-plugin,kogito-apps-bom,kogito-grafana-api,optaplanner-examples"
+      # Unit test harness — compiles (fast, all JARs already in m2 from L1+L2) and injects
+      # 8 test runner jobs into L3's matrix alongside augmentation.
+      # Wall-clock cost: ZERO — max(augment 12m, unit tests 10m) = 12m.
+      # Test runners: mvn test -pl {auto-discovered modules with test classes}.
+      - repos: [incubator-kie]
+        name: unit-test-harness
+        test_slices: 8
+        level-flags: "-fae -DskipTests -DskipITs"
 
   # === AUGMENTATION: Quarkus augmentation, parallel with -T 1C ===
   # All *-deployment JARs are pre-installed in ~/.m2 from L1+L2 before this level starts.

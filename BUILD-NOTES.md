@@ -482,3 +482,75 @@ Paste the output L1-compile and L2-compile stacks into docs/pipeline.yaml.
 | L5 assembly | 1 runner | ~17m |
 | **Total** | | **~34m** |
 
+
+---
+
+## Test slices — design (not yet implemented)
+
+### Architecture: tests hide behind existing work at zero wall-clock cost
+
+```
+L1+L2 compile   5m
+L3 augment (-T 1C) ║ unit tests (8 runners) ║ L4 pnpm   max(12m, 10m, 2m) = 12m
+L5 assembly ║ integration tests (4 runners)              max(17m, 10m) = 17m
+─────────────────────────────────────────────────────────────────────────────
+Total with full test suite:  ~34m  (same as without tests)
+```
+
+### Implementation (when ready)
+
+Add `test_slices: 8` as a stack in L2. The test runners get injected into L3's
+matrix alongside augmentation. Both run as matrix jobs on separate runners.
+
+```yaml
+- id: L2
+  stacks:
+    # ... existing topo-chains stacks ...
+    - repos: [incubator-kie]
+      name: unit-test-harness
+      test_slices: 8
+      level-flags: "-fae -DskipTests -DskipITs"
+      # Compiles (fast — all JARs already in m2), injects 8 test runners into L3's matrix.
+      # Test runners: mvn test -pl {auto-discovered modules with tests}
+```
+
+For integration tests (need Quarkus-augmented JARs from L3):
+```yaml
+- id: L3
+  stacks:
+    - [incubator-kie]  # augmentation (existing)
+    - repos: [incubator-kie]
+      name: integration-test-harness
+      test_slices: 4
+      level-flags: "-fae -DskipTests -DskipITs"
+      # Injects 4 integration test runners into L4's matrix (alongside pnpm).
+      # Test runners: mvn verify -pl {modules with @QuarkusTest}
+```
+
+### Why this works (zero wall-clock cost)
+
+- Unit tests depend only on compiled JARs (available from L1+L2)
+- They run in parallel with augmentation in L3's matrix
+- Integration tests depend on augmented JARs (available from L3)
+- They run in parallel with assembly in L5's matrix
+- Pipeline wall clock: max(augment_time, test_time) — tests hide inside other work
+
+### Prerequisite: build must be proven solid first
+
+Do not add test_slices until L1-L5 passes consistently across multiple runs.
+Flaky tests will cause CI noise and the value of isolating failures is lost.
+
+### Installer requirements for test slices (#149)
+
+The installer should detect:
+1. Modules with test classes (src/test/java/**) → `test_slices: N` on compile level
+2. Modules with @QuarkusTest or @QuarkusIntegrationTest → integration test slices (needs L3)
+3. pnpm packages with jest/playwright tests → pnpm test_slices (similar mechanism)
+
+Recommended N:
+- Unit tests: `test_slices: 8` (target ~8-10m per slice for a large project)
+- Integration tests: `test_slices: 4` (slower, needs Quarkus JVM boot time)
+
+The installer computes N by: total_test_time / target_per_runner (e.g. 10m).
+Total test time can be estimated from previous run timing data or heuristics.
+
