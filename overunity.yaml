@@ -7,8 +7,27 @@ build:
   maven-mirror: ""
   flags: "-T 1C -DskipTests -DskipITs -Dinvoker.skip=true -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fae"
   maven-version: "3.9.16"
-  pre-build-commands:
-    - "go install github.com/norwoodj/helm-docs/cmd/helm-docs@v1.13.1 && cp $(go env GOPATH)/bin/helm-docs /usr/local/bin/helm-docs"
+
+  # Pre-warm Maven plugin JARs for drools-and-kogito's internal Maven build.
+  # drools-and-kogito (a pnpm package) runs `mvn deploy` against dist-tmp/ POMs
+  # during pnpm install. Those POMs use the same plugin versions as incubator-kie.
+  # Without this, 628 Maven plugin JARs download from Central during L2.
+  warm-maven-poms:
+    - incubator-kie/pom.xml
+
+  # Pre-warm Playwright browsers in warm-cache before L2 starts.
+  # Requires extra-cache-path below so browsers persist across level jobs.
+  warm-playwright: true
+  extra-cache-path: ~/.cache/ms-playwright
+  extra-cache-key: kie-playwright-browsers
+
+  # helm-docs binary — needed by runtime-tools-consoles-helm-chart install script.
+  # Downloaded once in warm-cache, restored to /usr/local/bin before L2 Build step.
+  warm-binaries:
+    - name: helm-docs
+      url: https://github.com/norwoodj/helm-docs/releases/download/v1.13.1/helm-docs_1.13.1_Linux_x86_64.tar.gz
+      extract: helm-docs
+      dest: /usr/local/bin
 
 pipeline: docs/pipeline.yaml
 
