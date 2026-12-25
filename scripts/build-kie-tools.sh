@@ -17,16 +17,24 @@ echo "  tools dir: $TOOLS_DIR"
 npm install -g pnpm@10.34.4 --foreground-scripts
 echo "  pnpm: $(pnpm --version)"
 
+# Configure git identity globally — some packages (e.g. kie-sandbox-accelerator-quarkus)
+# run git commit during build:prod. Without global identity, git exits 128.
+git config --global user.email "ci@overunity.dev"
+git config --global user.name "overunity"
+
 # Ensure Maven can access both L0 artifacts (in ~/.m2) and Central (for plugins like maven-help)
 # Do NOT set offline=true — maven-base package runs mvn help:evaluate which needs plugin download
 mkdir -p "$HOME/.m2"
 
+# Set global git identity so any git commit in the build (kie-tools--bootstrap,
+# Quarkus packages etc.) doesn't fail with "empty ident name not allowed".
+git config --global user.name "overunity"
+git config --global user.email "ci@overunity.dev"
+
 # git init so kie-tools--bootstrap has a git repo context
 git -C "$TOOLS_DIR" init
 git -C "$TOOLS_DIR" add .
-GIT_AUTHOR_NAME=overunity GIT_AUTHOR_EMAIL=ci@overunity.dev \
-GIT_COMMITTER_NAME=overunity GIT_COMMITTER_EMAIL=ci@overunity.dev \
-  git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
+git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
 
 # Install all workspace packages.
 # DROOLS_AND_KOGITO__skip=true: prevents install.js from cleaning the dist
