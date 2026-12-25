@@ -322,3 +322,85 @@ in parallel with augmentation is architecturally correct.
 
 **Result:** Wall time ~80m (vs 99m sequential), including assembly.
 Quarkus augmentation is essentially free in wall-clock time when parallel with pnpm.
+
+---
+
+## Session 2026-12-25 (continued) — Slice L1 implementation and debugging
+
+### Approach decision: level-based vs slices: N
+
+Two approaches to slice L1 across N runners:
+
+**A. Level-based** (simpler, proven in casehub via `extra-args: "-pl api -am"`):
+- L1 stack: base modules with `extra-args: "-pl {base mods} -am"`
+- L2 stacks: N parallel stacks each with `extra-args: "-pl {slice mods}"` (no -am needed)
+- Uses standard pipeline mechanisms, no new slice infrastructure
+
+**B. `slices: N`** (automatic, but more complex):
+- Pipeline.yaml: `repos: [incubator-kie]` + `slices: 4`
+- generate-slices.py runs in prepare, assigns modules, uploads slice-plan artifact
+- Each slice job runs with `-pl {base+slice mods}` on the main pom.xml
+
+We implemented B (`slices: N`) and hit a series of issues. Notes below so the
+installer can handle them automatically.
+
+### Issues encountered with slices: N on KIE
+
+**1. Maven aggregator XML loses reactor context**
+The original design generated `aggregator-{base,slice-a,b,c,d}.xml` files.
+Running `mvn install -f aggregator-base.xml` fails with:
+`Non-resolvable import POM: kie-core-bom:999-SNAPSHOT`
+The aggregator XML loses the parent reactor context, so SNAPSHOT BOM imports
+(which exist as other reactor modules) can't be resolved from disk.
+
+**Fix:** Use `mvn install -f incubator-kie/pom.xml -pl {modules}` instead.
+The main pom.xml keeps the full reactor context.
+
+**2. Profile-conditional modules included in slice plan**
+`provider_discover_modules` used `.//m:modules/m:module` (deep xpath search).
+This picks up modules from `<profiles><profile><modules>` sections:
+`optaplanner-build/optaplanner-javadoc`, `optaplanner-build/optaplanner-bom`, etc.
+These are only in the Maven reactor when their profile is activated.
+Passing them to `-pl` without activating the profile → "Could not find selected project".
+
+**Fix:** Changed to `root.findall('m:modules/m:module')` (direct child only).
+See `provider_discover_modules` in `scripts/providers/maven/provider.sh`.
+
+**3. Cross-group dependencies invisible to dependency graph**
+`artifact-group: org/kie` means only `org.kie → org.kie` dependencies are tracked.
+Deps like `org.kie:kie-memory-compiler → org.drools:drools-util` are invisible.
+Slice modules couldn't find their base deps.
+
+**Fix:** `artifact-sweep-path: org` — use the broader sweep path as the groupId
+filter for the dependency graph (while keeping artifact-group narrow for warm cache).
+See `load_config()` in `scripts/generate-slices.py`.
+
+**4. Maven plugin dependencies not tracked**
+Plugin deps (`<plugin><dependencies>`) are not in `<dependencies>` sections.
+`provider_module_graph` only reads `<dependencies>`, so plugin deps like
+`org.optaplanner:optaplanner-ide-config` and
+`org.kie:kie-no-external-managed-dependency-enforcer-rule` were invisible.
+
+**Fix:** Added `-am` (also-make) to the slice build command. Maven then builds
+reactor dependencies missing from the -pl list, including plugin-dep modules.
+
+**5. Overunity scripts cache restored stale code**
+GitHub Actions `actions/cache` with `restore-keys: overunity-` matched older
+runs' caches, restoring old `build-level.sh` (8d9e9d9b, aggregator XML approach)
+even when the workflow file was current (c8c66149, -pl approach). The
+`if: cache-hit != 'true'` condition then skipped the fresh checkout.
+
+**Fix:** Removed `if: cache-hit != 'true'` condition. Checkout always runs with
+`ref: main`, overwriting any stale cache.
+
+### Installer requirements (for issue #51 / scanner-tuner #149)
+
+The installer should:
+1. Detect multi-Maven-group projects → recommend `artifact-sweep-path`
+2. Check for profile-conditional modules in root pom.xml → warn user
+3. Check for plugin-dep modules → recommend `-am` or level-based approach
+4. Offer BOTH strategies (level-based and slices: N) with recommendation
+5. Run `generate-slices.py --dry-run` and show projected wall-clock times
+6. For level-based: generate pipeline.yaml stacks with explicit -pl extra-args
+7. For slices: N: validate that profile modules and cross-group deps are handled
+
