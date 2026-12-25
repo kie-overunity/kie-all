@@ -1,8 +1,12 @@
 levels:
+  # L1: compile all 864 modules, sliced across 4 parallel runners.
+  # generate-slices.py auto-detects base modules (depended on by >2 others),
+  # builds them in prepare, then distributes independent modules to 4 slice jobs.
+  # Expected: ~17m sequential → ~5m parallel (4 runners × ~216 modules each).
   - id: L1
-    timeout: 60
-    stacks:
-      - [incubator-kie]
+    timeout: 30
+    repos: [incubator-kie]
+    slices: 4
 
   # L2: two parallel stacks — Quarkus augmentation + pnpm tools.
   # Both depend on L1 JARs only. reactor.yml runs them as parallel matrix jobs.
