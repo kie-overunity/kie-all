@@ -404,3 +404,24 @@ The installer should:
 6. For level-based: generate pipeline.yaml stacks with explicit -pl extra-args
 7. For slices: N: validate that profile modules and cross-group deps are handled
 
+
+---
+
+## Milestone: 49m 32s full pipeline (2026-12-25)
+
+First run with both L1 compile AND L3 pnpm sliced across 4 runners each.
+
+| Level | Jobs | Time |
+|---|---|---|
+| L1 compile (4× sliced) | 4 runners | 1m45s–3m01s |
+| L2 augmentation | 1 runner | 25m37s |
+| L3 pnpm (4× sliced) | 4 runners | 0m40s–1m24s |
+| L4 assembly | 1 runner | 16m37s |
+| **Wall clock** | | **49m 32s** |
+
+Compared to 99m sequential baseline (same work, no parallelism).
+
+### Next steps (agreed)
+1. Topological levels for L1 — 2 clean compile levels (no -am overhead)
+2. reactor.yml depends-on support — L2 augment runs parallel with L3 pnpm (~18m saving)
+3. Test slices once build pipeline is solid
