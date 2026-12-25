@@ -265,3 +265,60 @@ gh workflow run ci.yml --repo ORG/kie-all
 Do NOT use `resume_from=L2` for the first run — the warm-cache binary cache
 (helm-docs etc.) is only populated during full runs. `resume_from` skips
 warm-cache.
+
+---
+
+## Session 2026-12-25 — 4-level pipeline fixes
+
+### L2 Quarkus augmentation failures
+
+**Issue 1 — maven-archetype-plugin:integration-test** (archetype modules):
+The archetype integration test spawns a fresh Maven process to test generated archetypes.
+That sub-Maven tries to resolve `maven-install-plugin` version. The beta version (4.0.0-beta-3)
+has unmet prerequisites; Maven falls back to looking for a compatible RELEASE version, but the
+version metadata (`maven-metadata.xml`) is not in the warm cache.
+
+**Fix:** Add `-Darchetype.test.skip=true` to L2 `level-flags` in pipeline.yaml.
+
+**Issue 2 — OOM during JAR assembly** (`kogito-addons-quarkus-data-index-jpa`):
+Default JVM heap (~1.75GB on 7GB runners) insufficient during Quarkus augmentation
+of large modules (jar plugin runs in-process).
+
+**Fix:** Add `pre-build-commands: "echo 'MAVEN_OPTS=-Xmx5g -XX:+UseG1GC' >> $GITHUB_ENV"`
+to `overunity.yaml`. Sets heap for ALL level jobs via GitHub Actions env file (persists
+across steps within a job). Note: `MAVEN_OPTS=... mvn` prefix in build-cmd is broken
+by bash word-splitting — use `pre-build-commands` or `$GITHUB_ENV` instead.
+
+**Issue 3 — artifact-group too narrow** (org/kie misses org/jbpm etc.):
+L2 Quarkus augmentation failed: `Failed to resolve artifact org.jbpm:jbpm-quarkus-deployment`.
+L1 artifact collection was bounded to `~/.m2/repository/org/kie` by `artifact-group: org/kie`,
+missing `org/jbpm`, `org/drools`, `org/optaplanner` JARs needed by L2.
+
+**Fix:** New overunity feature `artifact-sweep-path: org` — sweeps `org/**` for
+artifact collection while `artifact-group: org/kie` stays correct for warm-cache
+dependency exclude (`excludeGroupIds=org.kie` during `dependency:go-offline`).
+
+### L4 assembly failures
+
+**Issue — build-cmd word-splitting + missing -f flag:**
+L4 `build-cmd` had `MAVEN_OPTS='...' mvn install` which bash word-splits into broken
+tokens. Also, `build-cmd` replaces `provider_build_cmd` entirely, losing the `-f incubator-kie/pom.xml`
+flag → Maven ran from workspace root where no POM exists.
+
+**Fix:** Remove MAVEN_OPTS prefix from L4 build-cmd (now handled globally via pre-build-commands).
+Add explicit `-f incubator-kie/pom.xml` to the command.
+
+### Parallelism — augmentation + pnpm as parallel stacks
+
+L2 (Quarkus augmentation, 15m) and L3 (pnpm tools, 41m) both depend only on L1.
+They can run as parallel matrix stacks within a single level, reducing sequential
+15m+41m = 56m to max(15m,41m) = 41m.
+
+**Implementation:** Restructured pipeline.yaml — combined augmentation and pnpm as
+two stacks in L2. reactor.yml runs matrix entries in parallel on separate runners.
+pnpm stack ignores Maven level-flags (build-level.sh sets `OVERUNITY_BUILD_FLAGS=""`
+for non-Maven providers). pnpm only needs L1 JARs (not augmented JARs), so running
+in parallel with augmentation is architecturally correct.
+
+**Result:** Wall time ~80m (vs 99m sequential), including assembly.
+Quarkus augmentation is essentially free in wall-clock time when parallel with pnpm.
