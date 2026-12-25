@@ -163,3 +163,24 @@ If a pnpm build fails with "cannot find file/module at `...node_modules/@pkg/sel
 1. Removing the self-reference (if it's a path in a config file, use direct path)
 2. Building the package manually and excluding from recursive build (if it's a code import)
 
+
+## Git identity in build scripts
+
+**Error:** `fatal: empty ident name (for <>) not allowed` (exit 128) during pnpm build.
+
+**Cause:** `kie-sandbox-accelerator-quarkus` and other packages run `git commit` during their `build:prod`. GitHub Actions runners have no global git user.name/email configured.
+
+**Fix:** Add to `build-kie-tools.sh` before pnpm runs:
+```bash
+git config --global user.name "overunity"
+git config --global user.email "ci@overunity.dev"
+```
+
+## Offline build status (as of first green run)
+
+L1 (Maven, 864 modules): **fully offline** — warm cache provides all JARs, zero downloads from Central.
+
+L2 (pnpm, 146 packages): **not fully offline**:
+- **628 downloads from Maven Central**: Maven plugin JARs (clean, install, enforce, etc.) needed by drools-and-kogito sub-build. These are not KIE artifacts — they're Maven tooling. Need `extra-warm-commands` to pre-seed them into `~/.m2`.
+- **Playwright browsers (~200MB)**: Chrome, headless shell, FFmpeg downloaded fresh each run. Fix: `extra-cache-path: ~/.cache/ms-playwright` in `overunity.yaml`.
+- **helm-docs Go deps**: `go install` downloads source + deps. Fix: download pre-built binary in `pre-build-commands` instead of building from source.
