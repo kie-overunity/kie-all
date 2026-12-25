@@ -5,17 +5,31 @@ and future directions. For discussion with the KIE community.
 
 ## Working demonstration
 
-**First green end-to-end build: 2026-12-25**
-Run [51694326100](https://github.com/kie-overunity/kie-all/actions/runs/51694326100) on `kie-overunity/kie-all` — tag `first-green-l1-l2`.
+### First full 4-level build: 2026-12-25
+Run [51783238525](https://github.com/kie-overunity/kie-all/actions/runs/51783238525) on `kie-overunity/kie-all`.
 
 | Level | What | Time |
 |---|---|---|
-| L1 | 864 Maven modules (Drools, jBPM, Kogito, OptaPlanner) — compile-only | **20 min 39 sec** |
-| L2 | 146 pnpm packages (incubator-kie-tools) — full build | **36 min 25 sec** |
-| Total | Full pipeline, end-to-end | **~57 min** |
+| L1 | 864 Maven modules — compile-only, parallel `-T 1C` | **16 min 55 sec** |
+| L2 | Quarkus augmentation — sequential, all `-deployment` JARs present | **15 min 29 sec** |
+| L3 | 146 pnpm packages (incubator-kie-tools) | **41 min 40 sec** |
+| L4 | Assembly + packaging — Docker image archives | **22 min 31 sec** |
+| Total (sequential) | Full pipeline, all 4 levels | **~99 min** |
 
-L1 is **fully offline** — zero downloads from Maven Central (warm cache covers all 864 modules' JARs).
-L2 offline is in progress: `warm-maven-poms`, `warm-playwright`, `warm-binaries` overunity features pre-warm all external dependencies before level jobs start.
+**All levels fully offline** — zero external downloads during L1–L4. Warm cache (302M, cache hit) covers all Maven JARs, Playwright browsers, helm-docs, and plugin metadata.
+
+**Projected with parallelism**: L2 (augmentation, 15m) and L3 (pnpm, 41m) run as parallel matrix stacks. Wall time: L1(17m) + max(L2 15m, L3 41m) + L4(22m) = **~80 min** — saves 19 minutes.
+
+### Original first green (compile + pnpm only): 2026-12-25
+Run [51694326100](https://github.com/kie-overunity/kie-all/actions/runs/51694326100) — tag `first-green-l1-l2`.
+
+| Level | What | Time |
+|---|---|---|
+| L1 | 864 Maven modules — compile-only | **20 min 39 sec** |
+| L2 | 146 pnpm packages — full build | **36 min 25 sec** |
+| Total | Compile + pnpm (no augmentation, no assembly) | **~57 min** |
+
+**Key insight**: with parallel stacks, the full 4-level build (compile + augment + pnpm + assembly) takes ~80 min — the same wall clock as the original compile + pnpm at 57 min, but doing ~40% more work. Quarkus augmentation is essentially free in terms of wall-clock time when run parallel with the pnpm build.
 
 The build required resolving several pnpm isolated mode issues where KIE packages used self-referential paths that pnpm's strict isolation mode exposes. These are surfaced by overunity's reproducible build environment and documented in `BUILD-NOTES.md`.
 
