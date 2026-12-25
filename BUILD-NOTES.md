@@ -108,9 +108,9 @@ Overunity feature implemented in `d873fb01` — commands run in each level build
 
 | Tool | Why | How installed |
 |---|---|---|
-| `helm-docs` v1.13.1 | `runtime-tools-consoles-helm-chart` install script generates Helm chart README | `pre-build-commands` in overunity.yaml via `go install` + copy to `/usr/local/bin` |
+| `helm-docs` v1.13.1 | `runtime-tools-consoles-helm-chart` install script generates Helm chart README | `warm-binaries` in overunity.yaml — downloaded in warm-cache, restored to `/usr/local/bin` before Build step |
 
-The `runtime-tools-consoles-helm-chart` install script does `which helm-docs || go install ...` but the subsequent `execSync` call runs in a new subshell where `$(go env GOPATH)/bin` isn't in PATH. Pre-installing to `/usr/local/bin` before `pnpm install` fixes this.
+The `runtime-tools-consoles-helm-chart` install script does `which helm-docs || go install ...` but the subsequent `execSync` call runs in a new subshell where `$(go env GOPATH)/bin` isn't in PATH. Using `warm-binaries` pre-downloads a pre-built binary in warm-cache and restores it to `/usr/local/bin` before the Build step runs — no network call during L2.
 
 ## TypeScript ${configDir} symlink resolution bug — kie-tools fork patch
 
@@ -176,11 +176,16 @@ git config --global user.name "overunity"
 git config --global user.email "ci@overunity.dev"
 ```
 
-## Offline build status (as of first green run)
+## Offline build status
 
 L1 (Maven, 864 modules): **fully offline** — warm cache provides all JARs, zero downloads from Central.
 
-L2 (pnpm, 146 packages): **not fully offline**:
-- **628 downloads from Maven Central**: Maven plugin JARs (clean, install, enforce, etc.) needed by drools-and-kogito sub-build. These are not KIE artifacts — they're Maven tooling. Need `extra-warm-commands` to pre-seed them into `~/.m2`.
-- **Playwright browsers (~200MB)**: Chrome, headless shell, FFmpeg downloaded fresh each run. Fix: `extra-cache-path: ~/.cache/ms-playwright` in `overunity.yaml`.
-- **helm-docs Go deps**: `go install` downloads source + deps. Fix: download pre-built binary in `pre-build-commands` instead of building from source.
+L2 (pnpm, 146 packages): **fully offline** (as of 2026-12-25) — all external downloads moved to warm-cache via three new overunity config keys:
+
+| What | Config key | Why |
+|---|---|---|
+| Maven plugin JARs for drools-and-kogito (was 628 downloads) | `warm-maven-poms: [incubator-kie/pom.xml]` | Runs `dependency:go-offline + clean` against the POM in warm-cache. Same plugin versions used by dist-tmp build. |
+| Playwright browsers (~200MB Chrome/FFmpeg) | `warm-playwright: true` + `extra-cache-path: ~/.cache/ms-playwright` | Installs browsers in warm-cache, caches, restores in L2 before Build. |
+| helm-docs binary | `warm-binaries: [{name: helm-docs, url: ...}]` | Downloads pre-built binary in warm-cache, restores to /usr/local/bin before Build. |
+
+These features are in overunity core (`mdproctor/overunity` issues #144, #145, #146). Reproducible from scratch — `overunity.yaml` is the single source of truth, no custom scripts needed.
