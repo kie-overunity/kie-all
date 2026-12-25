@@ -22,6 +22,8 @@ harder to identify which patches are ours vs upstream.
 | Repo | File | Patch | Upstream PR |
 |---|---|---|---|
 | `incubator-kie` | `kogito-apps-quarkus/jobs-service-quarkus/jobs-service-inmemory/pom.xml` | `<recompressZippedFiles>false</recompressZippedFiles>` in assembly plugin config | [apache/incubator-kie#7405](https://github.com/apache/incubator-kie/pull/7405) — remove once merged |
+| `incubator-kie` | `optaplanner-build/optaplanner-build-parent/pom.xml` | Move `optaplanner-ide-config` plugin dep to `format-check` profile (prevents Maven resolving SNAPSHOT during split builds) | Not submitted — submit to apache/incubator-kie |
+| `incubator-kie` | `kogito-build/kogito-build-no-bom-parent/pom.xml` | Move `kogito-ide-config` plugin dep to `format-check` profile (same reason) | Not submitted — submit to apache/incubator-kie |
 | `incubator-kie-tools` | `packages/envelope-bus/tsconfig.json` | Add `"compilerOptions": { "outDir": "dist" }, "include": ["src"]` | Not submitted — pnpm isolation workaround |
 | `incubator-kie-tools` | `packages/maven-base/install.js` | Append self-symlink creation for pnpm isolated mode | Not submitted — pnpm isolation workaround |
 
