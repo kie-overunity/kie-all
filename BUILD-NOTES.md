@@ -3,6 +3,31 @@
 Debugging history for the overunity L1 (Maven) + L2 (pnpm) pipeline.
 Captures what was tried, what failed, and why — so future sessions don't loop.
 
+## Fork maintenance — rebasing and patch tracking
+
+Both `kie-overunity/incubator-kie` and `kie-overunity/incubator-kie-tools` are forks
+of their respective apache repos. When rebasing from upstream:
+
+**Always rebase with fast-forward to keep linear history:**
+```bash
+git fetch upstream
+git rebase upstream/main   # linear, no merge commits
+git push --force-with-lease origin main
+```
+Never use `git merge upstream/main` — merge commits pollute the history and make it
+harder to identify which patches are ours vs upstream.
+
+**Patches to reapply after each rebase:**
+
+| Repo | File | Patch | Upstream PR |
+|---|---|---|---|
+| `incubator-kie` | `kogito-apps-quarkus/jobs-service-quarkus/jobs-service-inmemory/pom.xml` | `<recompressZippedFiles>false</recompressZippedFiles>` in assembly plugin config | [apache/incubator-kie#7405](https://github.com/apache/incubator-kie/pull/7405) — remove once merged |
+| `incubator-kie-tools` | `packages/envelope-bus/tsconfig.json` | Add `"compilerOptions": { "outDir": "dist" }, "include": ["src"]` | Not submitted — pnpm isolation workaround |
+| `incubator-kie-tools` | `packages/maven-base/install.js` | Append self-symlink creation for pnpm isolated mode | Not submitted — pnpm isolation workaround |
+
+**When an upstream PR merges:** remove the corresponding row from this table and drop the
+patch from the fork. Run `git rebase upstream/main` to verify the patch is gone cleanly.
+
 ## L1 Maven flags — trial history
 
 ### Flags that must never be used
