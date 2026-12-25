@@ -34,6 +34,9 @@ levels:
   - id: L2
     depends-on: [L1]
     timeout: 30
+    # -am needed for same reason as L1: inherited parent POM deps not detected by static analysis.
+    # Once generate-slices.py resolves full POM inheritance, -am can be removed.
+    level-flags: "-am -fae -DskipTests -DskipITs -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true -Dinvoker.skip=true -Darchetype.test.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true"
     stacks:
       - repos: [incubator-kie]
         name: topo-chains-a
