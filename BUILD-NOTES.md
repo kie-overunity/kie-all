@@ -425,3 +425,60 @@ Compared to 99m sequential baseline (same work, no parallelism).
 1. Topological levels for L1 — 2 clean compile levels (no -am overhead)
 2. reactor.yml depends-on support — L2 augment runs parallel with L3 pnpm (~18m saving)
 3. Test slices once build pipeline is solid
+
+---
+
+## Session 2026-12-25 (final) — Parallel augmentation + topological compile
+
+### -T 1C is safe for Quarkus augmentation in a separated pipeline
+
+KIE's existing CI runs augmentation sequentially (no -T 1C) to avoid a race
+condition: if compile and augment run in the same Maven invocation, one module
+may start augmenting before another's *-deployment.jar is installed.
+
+**This race does NOT apply in our separated pipeline.** By the time L3
+(augmentation) starts, all 98 modules' JARs including all *-deployment JARs
+are already installed in ~/.m2 from L1+L2. Augmentation only READS from ~/.m2;
+each module writes to its own target/. There is no shared state to race on.
+
+Add -T 1C to L3 level-flags:
+```yaml
+level-flags: "-T 1C -fae -DskipTests ... -Dmaven.assembly.skip=true ..."
+```
+
+### True L3∥L4 parallelism (augment ∥ pnpm)
+
+Augmentation and pnpm tools both depend only on L2 (compile chains).
+They can run in parallel. In reactor.yml (overunity):
+- `level4 needs: [level2]` (not level3)
+- `level5 needs: [level3, level4]` (assembly waits for both)
+
+This is configured via pipeline.yaml `depends-on:`:
+```yaml
+- id: L4  # pnpm tools
+  depends-on: [L2]  # NOT L3 (augmentation)
+```
+
+### Topological compile — regenerating
+
+If incubator-kie's module structure changes, regenerate the pipeline fragment:
+```bash
+cd kie-all
+OVERUNITY_BUILD_PROVIDER=maven python3 .overunity/scripts/generate-slices.py \
+  --pipeline-fragment --collapse \
+  --pipeline docs/pipeline.yaml \
+  --config overunity.yaml \
+  --max-runners 4 --start-level 1 --level L1
+```
+Paste the output L1-compile and L2-compile stacks into docs/pipeline.yaml.
+
+### Expected pipeline after all improvements
+
+| Level | Jobs | Expected time |
+|---|---|---|
+| L1 (topo roots) | 4× parallel | ~2m |
+| L2 (topo chains) | 4× parallel | ~3m |
+| L3 augment (-T 1C) ∥ L4 pnpm (sliced 4×) | parallel | ~12m |
+| L5 assembly | 1 runner | ~17m |
+| **Total** | | **~34m** |
+
