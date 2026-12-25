@@ -4,10 +4,9 @@ levels:
     stacks:
       - [incubator-kie]
 
-  # L2 runs Quarkus augmentation after L1 installs all JARs.
-  # level-flags replaces global build.flags: no -T 1C (sequential to avoid
-  # *-deployment JAR race conditions), no quarkus skip flags (augmentation enabled).
-  # L2 and L3 run in parallel after L1 completes.
+  # L2: Quarkus augmentation — sequential (no -T 1C), all JARs present, Quarkus enabled.
+  # Skips assembly (no image-build zips) — that's L4's job.
+  # Runs in parallel with L3 after L1 completes.
   - id: L2
     depends-on: [L1]
     timeout: 120
@@ -15,7 +14,7 @@ levels:
     stacks:
       - [incubator-kie]
 
-  # L3 is the pnpm build — depends only on L1 (core JARs), not L2 (Quarkus apps).
+  # L3: pnpm build — depends only on L1 (core JARs), not L2 (Quarkus apps).
   # Runs in parallel with L2.
   - id: L3
     depends-on: [L1]
@@ -33,3 +32,16 @@ levels:
       incubator-kie-tools: "bash scripts/build-kie-tools.sh"
     stacks:
       - [incubator-kie-tools]
+
+  # L4: assembly and packaging — builds Docker image archives (image-build zips),
+  # container images, and deployment artifacts. Depends on L2 (augmented JARs).
+  # Uses 5g heap via MAVEN_OPTS to handle large zip assembly (jobs-service-inmemory
+  # assembly plugin OOMs at default 7GB runner heap without headroom for other processes).
+  # Runs after L2 completes; L3 may still be running in parallel.
+  - id: L4
+    depends-on: [L2]
+    timeout: 90
+    build-cmd:
+      incubator-kie: "MAVEN_OPTS='-Xmx5g -XX:+UseG1GC' mvn -fae -DskipTests -DskipITs -Dinvoker.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dquarkus.container-image.build=false install"
+    stacks:
+      - [incubator-kie]
