@@ -99,16 +99,53 @@ could replace KIE's Go operator + Helm stack:
 - **GraalVM native** → fast startup, small footprint, no Go expertise required
 - **Phase 2**: prove casehub-desiredstate can deploy a KIE sandbox environment
 
-## Vision: CI platform beyond GitHub
+## Vision: managed overunity via casehub/ops
 
-The core execution engine (bash/Python scripts, provider model, pipeline format)
-is already CI-agnostic. The GitHub Actions YAML is just an adapter layer.
+Today overunity runs as a GitHub Actions reusable workflow — GitHub cloud is both
+the event source and the execution environment. The longer-term vision breaks this
+dependency entirely: **overunity as a service, deployed and managed by casehub/ops
+on Kubernetes**.
 
-Potential ports: GitLab CI, Jenkins (via plugin), Azure DevOps, Kubernetes-native
-(overunity operator built on casehub-desiredstate's DAG model).
+```
+git push → webhook → overunity service (K8s)
+                           ↓
+              casehub/ops     manages overunity deployment lifecycle
+              casehub/desiredstate  reconciles desired build state
+              Kubernetes pods  execute build levels
+              casehub/ledger   records tamper-evident build provenance
+```
 
-This positions overunity as a credible alternative to Jenkins (zero infra) and
-Tekton (simpler, two-file consumer model, same Kubernetes-native target).
+**Consumer experience is unchanged.** The same two files (`overunity.yaml` +
+`pipeline.yaml`) work regardless of execution backend. GitHub (or any git host)
+becomes just the webhook trigger — not the execution environment.
+
+**What this enables:**
+
+- **Self-hosted, any infrastructure** — on-prem, private cloud, air-gapped environments
+  that can't use GitHub Actions runners. Critical for regulated industries (finance,
+  healthcare, government) and enterprises with data residency requirements.
+
+- **Managed overunities** — casehub/ops provisions and reconciles overunity instances
+  for different teams/projects. Upgrades, scaling, and configuration drift are handled
+  by the same reconciliation loop that manages application workloads.
+
+- **Build provenance via casehub/ledger** — every build record is cryptographically
+  signed (Ed25519 via Cloud KMS), stored in a Merkle Mountain Range with inclusion
+  proofs, and attested by multiple runners via EigenTrust reputation scoring. This is
+  Tekton Chains' functionality but on the same infrastructure as the application, with
+  a full trust/reputation layer Tekton Chains doesn't have.
+
+- **Same system manages app and CI** — desiredstate reconciles both the KIE application
+  deployment and the overunity build service. One YAML goal language, one operator,
+  one audit trail.
+
+**What exists today:** casehub/desiredstate (GraalVM native Java reconciliation),
+casehub/ledger (MMR + Ed25519 + EigenTrust), casehub/ops (deployment management).
+The missing piece is the Kubernetes execution backend for overunity — replacing the
+GitHub Actions YAML adapter with Kubernetes Jobs or Tekton Tasks.
+
+This positions overunity not as "GitHub Actions but simpler" but as **CI infrastructure
+as reconciled desired state** — a genuinely different category from any existing tool.
 
 ## Notes on current implementation
 
