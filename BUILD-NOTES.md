@@ -214,3 +214,54 @@ L2 (pnpm, 146 packages): **fully offline** (as of 2026-12-25) — all external d
 | helm-docs binary | `warm-binaries: [{name: helm-docs, url: ...}]` | Downloads pre-built binary in warm-cache, restores to /usr/local/bin before Build. |
 
 These features are in overunity core (`mdproctor/overunity` issues #144, #145, #146). Reproducible from scratch — `overunity.yaml` is the single source of truth, no custom scripts needed.
+
+## First-time repository setup checklist
+
+Steps required when creating a new kie-all-style repo from scratch. These are
+one-time only — not needed on subsequent builds.
+
+### 1. Enable GitHub Pages for the dashboard
+
+The `github-pages` dashboard backend pushes to a `gh-pages` branch. The branch
+must exist and Pages must be enabled before the first build — otherwise dashboard
+pushes fail silently (suppressed with `|| true`) and you won't notice.
+
+```bash
+# 1. Create the gh-pages branch with the dashboard HTML
+cd /tmp && mkdir kie-pages && cd kie-pages
+git init && git checkout --orphan gh-pages
+cp ~/claude/overunity/scripts/backends/dashboard/github-pages/index.html .
+git add index.html
+GIT_AUTHOR_NAME=overunity GIT_AUTHOR_EMAIL=ci@overunity.dev \
+GIT_COMMITTER_NAME=overunity GIT_COMMITTER_EMAIL=ci@overunity.dev \
+  git commit -m "chore: initialise gh-pages dashboard"
+git remote add origin https://github.com/ORG/REPO.git
+git push origin gh-pages
+
+# 2. Enable Pages via API (or repo Settings → Pages → Deploy from branch → gh-pages)
+gh api --method POST repos/ORG/REPO/pages -f 'source[branch]=gh-pages' -f 'source[path]=/'
+```
+
+Dashboard URL: `https://ORG.github.io/REPO/`
+
+### 2. Required GitHub Actions secrets
+
+| Secret | Used for |
+|---|---|
+| `GH_PAT` | Pushing to gh-pages branch, cross-repo artifact downloads |
+| `DASHBOARD_TOKEN` | (not needed for github-pages backend — uses GH_PAT) |
+
+### 3. Fork submodule initial setup
+
+After creating forks and submodule references, apply the fork patches documented
+in the **Fork maintenance** section above before triggering the first build.
+
+### 4. Trigger first full run
+
+```bash
+gh workflow run ci.yml --repo ORG/kie-all
+```
+
+Do NOT use `resume_from=L2` for the first run — the warm-cache binary cache
+(helm-docs etc.) is only populated during full runs. `resume_from` skips
+warm-cache.
