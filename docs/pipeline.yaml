@@ -4,20 +4,20 @@ levels:
     stacks:
       - [incubator-kie]
 
-  # L1-augment runs Quarkus augmentation after L1-compile installs all JARs.
-  # Uses level-flags to replace global build.flags: no -T 1C (sequential, so
-  # *-deployment JARs are installed before anything needs them — no race condition),
-  # no -Dquarkus.build.skip / -Dquarkus.generate-code.skip (augmentation enabled).
-  - id: L1-augment
+  # L2 runs Quarkus augmentation after L1 installs all JARs.
+  # level-flags replaces global build.flags: no -T 1C (sequential to avoid
+  # *-deployment JAR race conditions), no quarkus skip flags (augmentation enabled).
+  # L2 and L3 run in parallel after L1 completes.
+  - id: L2
     depends-on: [L1]
     timeout: 120
     level-flags: "-fae -DskipTests -DskipITs -Dinvoker.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true"
     stacks:
       - [incubator-kie]
 
-  # L2 depends only on L1 (core JARs), not L1-augment (Quarkus apps).
-  # L2 and L1-augment run in parallel after L1 completes.
-  - id: L2
+  # L3 is the pnpm build — depends only on L1 (core JARs), not L2 (Quarkus apps).
+  # Runs in parallel with L2.
+  - id: L3
     depends-on: [L1]
     provider: pnpm
     artifact-install:
