@@ -17,19 +17,14 @@ echo "  tools dir: $TOOLS_DIR"
 npm install -g pnpm@10.34.4 --foreground-scripts
 echo "  pnpm: $(pnpm --version)"
 
-# Configure git identity globally — some packages (e.g. kie-sandbox-accelerator-quarkus)
-# run git commit during build:prod. Without global identity, git exits 128.
-git config --global user.email "ci@overunity.dev"
+# Set global git identity — some packages (e.g. kie-sandbox-accelerator-quarkus)
+# run git commit during build:prod. Without it git exits 128: "empty ident name not allowed".
 git config --global user.name "overunity"
+git config --global user.email "ci@overunity.dev"
 
 # Ensure Maven can access both L0 artifacts (in ~/.m2) and Central (for plugins like maven-help)
 # Do NOT set offline=true — maven-base package runs mvn help:evaluate which needs plugin download
 mkdir -p "$HOME/.m2"
-
-# Set global git identity so any git commit in the build (kie-tools--bootstrap,
-# Quarkus packages etc.) doesn't fail with "empty ident name not allowed".
-git config --global user.name "overunity"
-git config --global user.email "ci@overunity.dev"
 
 # git init so kie-tools--bootstrap has a git repo context
 git -C "$TOOLS_DIR" init
