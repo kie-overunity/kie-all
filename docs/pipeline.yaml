@@ -9,23 +9,15 @@ levels:
     -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true
     -Dsurefire.redirectTestOutputToFile=true -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true
     -Dquarkus.container-image.build=false
-- id: L3
-  depends-on:
-  - L1
-  timeout: 60
-  level-flags: -T 1C -fae -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true
-    -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true
-    -Dsurefire.redirectTestOutputToFile=true -Dmaven.assembly.skip=true -Dquarkus.container-image.build=false
-  stacks:
-  - - incubator-kie
-- id: L4
+- id: L2
   depends-on:
   - L1
   timeout: 30
+  stacks: []
   repos:
   - incubator-kie-tools
-  slices: 4
-  provider: pnpm
+  build-cmd:
+    incubator-kie-tools: bash scripts/build-kie-tools.sh
   artifact-install:
   - filter: org/kie
     target: incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository
@@ -35,15 +27,23 @@ levels:
     target: incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository
   - filter: org/optaplanner
     target: incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository
-  build-cmd:
-    incubator-kie-tools: bash scripts/build-kie-tools.sh
-- id: L5
+  slices: 4
+  provider: pnpm
+- id: L3
+  depends-on:
+  - L2
+  timeout: 60
+  level-flags: -T 1C -fae -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true
+    -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true
+    -Dsurefire.redirectTestOutputToFile=true -Dmaven.assembly.skip=true -Dquarkus.container-image.build=false
+  stacks:
+  - - incubator-kie
+- id: L4
   depends-on:
   - L3
-  - L4
   timeout: 90
   build-cmd:
-    incubity-kie: mvn -f incubator-kie/pom.xml -fae -DskipTests -DskipITs -Dinvoker.skip=true
+    incubator-kie: mvn -f incubator-kie/pom.xml -fae -DskipTests -DskipITs -Dinvoker.skip=true
       -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true
       -Dsurefire.redirectTestOutputToFile=true -Dquarkus.container-image.build=false
       install
