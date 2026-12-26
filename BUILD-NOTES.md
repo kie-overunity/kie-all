@@ -70,25 +70,36 @@ Fix: `-Dinvoker.skip=true` — the invoker-plugin equivalent of `-DskipTests`. C
 
 Maven's reactor ordering guarantees deployment JARs are installed before anything that uses them. This eliminates both race conditions. But 864 modules sequentially takes 2–4 hours vs ~40 min with `-T 1C`. Within the 6-hour Actions limit but impractical for iteration.
 
-### Status: no clean L1 exit achieved yet with -fae
+### Status: PROVEN GREEN (run 51896415681, 2026-12-26)
 
-The previous "successful" L1 (run 51314008454, commit `ca5366e`) used **`-fn` with no `-T 1C`**. It was not a true success — `-fn` masked all Quarkus deployment JAR failures. Those failures have always existed; we just couldn't see them.
+L1 (all 656 leaf modules, single runner, `-am -T 1C -fae`, all skip flags): **15 minutes, exit 0**.
 
-**No run has ever exited L1 cleanly with `-fae`.** The Quarkus deployment JAR race is the remaining blocker.
+Previous "successful" runs used `-fn` which masked failures. This run uses `-fae` and genuinely exits clean.
 
 ### Maven Central rate limiting
 
 Earlier sessions hit HTTP 429 rate limits from Maven Central. A Google Maven mirror was tried (`maven-mirror: "https://maven-central.storage-download.googleapis.com/maven2/"`) then removed — it caused its own issues. Current config uses Maven Central directly and relies on GitHub Actions runner IP rotation to avoid rate limits.
 
-### Current flags — L1 PROVEN CLEAN (exit 0 with -fae)
+### Current flags — PROVEN CLEAN (exit 0, run 51896415681)
 
 ```
--T 1C -DskipTests -DskipITs -Dinvoker.skip=true -Dquarkus.build.skip=true \
--Dquarkus.generate-code.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true \
--Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fae
+-am -T 1C -fae -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true \
+-Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true \
+-Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true \
+-Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true \
+-Dmaven.assembly.skip=true -Dquarkus.container-image.build=false
 ```
 
-`-Dquarkus.generate-code.skip=true` skips the `quarkus:generate-code` goal, which is where the deployment JAR resolution actually happens. Combined with `quarkus.build.skip=true`, this skips ALL Quarkus Maven plugin processing. First clean L1 exit achieved on run 51605342663.
+**`-am` is required** — not just for cross-runner resolution, but to install parent aggregator POMs
+(999-SNAPSHOT) that aren't in the warm cache. Leaf-only `-pl` without `-am` causes compilation
+failures when parent POM chains aren't in `~/.m2`.
+
+**656 leaf modules** (not 864) — overunity's topology tool uses recursive leaf-module discovery
+(commit `2da29bdf` on overunity main). Aggregators are excluded from the -pl list but included
+in the reactor via `-am`.
+
+`-Dquarkus.generate-code.skip=true` skips the goal where deployment JAR resolution fails in
+parallel builds. Combined with `quarkus.build.skip=true`, skips ALL Quarkus Maven plugin processing.
 
 ### How KIE's own CI handles this
 
@@ -99,6 +110,40 @@ KIE's CI never does exactly what we do (all 864 modules + skip tests + parallel)
 | PR upstream pass | `-T 1C -DskipTests -DskipITs -pl "$upstream_modules"` | `-pl` excludes Quarkus app modules and invoker test modules |
 | PR affected pass | `-pl "$affected_modules" -Dfull -Dreproducible` | Limited module set, runs tests |
 | Push full build | `-fae -Dfull -Dreproducible install` (no `-T 1C`) | Sequential, runs all tests — deployment JARs installed before they're needed |
+
+### Why multi-runner Maven parallelism doesn't help here (2026-12-26 analysis)
+
+The KIE Maven build has **1 giant connected component of 625/656 modules**. Any N-runner
+split faces:
+
+- **No clean partition**: every 2-way or 4-way split has cross-runner dependencies.
+  Multi-runner without `-am` causes compilation failures (missing parent POMs, missing
+  transitive deps from other runners).
+- **With `-am`**: the connected-component algorithm gives base(317) + 4 slices of ~85.
+  Each slice runner recompiles the 317-base modules. Total work = 317 + 4×402 = 1925
+  vs 656 for single runner. On GitHub 2-vCPU runners, N=4 is theoretically ~17 min
+  vs 15 min proven — not worth the complexity.
+- **27 topological depths**: the graph has 27 dependency levels. Per-level independent
+  sets exist (topo-N modules are independent of each other), but the per-level sets
+  are small (10–60 modules). GitHub Actions overhead per level (startup + artifact
+  transfer) outweighs the build time for small sets.
+
+**Conclusion**: single runner + Maven `-T 1C` is both correct and optimal for this
+graph on GitHub runners. Parallelism for KIE comes from pnpm (L4), not Maven.
+
+### Topology tool gaps fixed (2026-12-26)
+
+Three edge types were missing from `provider_module_graph` in overunity. Each caused
+a module to appear independent when it wasn't, leading to compilation failures in
+multi-runner builds:
+
+| Gap | Root cause | Fix |
+|---|---|---|
+| Profile `<dependencies>` | Graph searched `m:dependencies` as direct child of root, missing profile blocks | Also search `m:profiles/m:profile/m:dependencies/m:dependency` |
+| Quarkus `-deployment` artifacts | Synthesized JARs (no source dir) not in `coord_to_leaf` | Strip `-deployment` suffix, map to base extension module |
+| Aggregator POM deps (type=pom) | Aggregators excluded from leaf discovery, missing from `coord_to_leaf` | Build `aggregator_to_leaf` map; fall back to first leaf descendant |
+
+All three gaps have TDD tests in `overunity/tests/test-ci-scripts.py`.
 
 ### Long-term fix (future overunity work)
 

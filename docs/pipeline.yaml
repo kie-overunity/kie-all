@@ -12,7 +12,7 @@ levels:
     -Dquarkus.container-image.build=false
 - id: L3
   depends-on:
-  - L2
+  - L1
   timeout: 60
   level-flags: -T 1C -fae -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true
     -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true
@@ -21,7 +21,7 @@ levels:
   - - incubator-kie
 - id: L4
   depends-on:
-  - L2
+  - L1
   timeout: 30
   repos:
   - incubator-kie-tools
