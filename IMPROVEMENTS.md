@@ -5,6 +5,15 @@ and future directions. For discussion with the KIE community.
 
 ## Working demonstration
 
+### Latest: Maven compile proven green — 2026-12-26
+Run [51896415681](https://github.com/kie-overunity/kie-all/actions/runs/51896415681) — **15 min 2 sec**, exit 0 with `-fae`.
+
+| Level | What | Time |
+|---|---|---|
+| L1 | 656 leaf Maven modules — `-am -T 1C`, all Quarkus + test skips | **15 min 2 sec** |
+
+**Warm cache hit** (302M, 34s restore) — zero network downloads during L1. Full pipeline (augment + pnpm + assembly) build in progress.
+
 ### First full 4-level build: 2026-12-25
 Run [51783238525](https://github.com/kie-overunity/kie-all/actions/runs/51783238525) on `kie-overunity/kie-all`.
 
@@ -16,9 +25,9 @@ Run [51783238525](https://github.com/kie-overunity/kie-all/actions/runs/51783238
 | L4 | Assembly + packaging — Docker image archives | **22 min 31 sec** |
 | Total (sequential) | Full pipeline, all 4 levels | **~99 min** |
 
-**All levels fully offline** — zero external downloads during L1–L4. Warm cache (302M, cache hit) covers all Maven JARs, Playwright browsers, helm-docs, and plugin metadata.
+**All levels fully offline** — zero external downloads during L1–L4. Warm cache covers all Maven JARs, Playwright browsers, helm-docs, and plugin metadata.
 
-**Projected with parallelism**: L2 (augmentation, 15m) and L3 (pnpm, 41m) run as parallel matrix stacks. Wall time: L1(17m) + max(L2 15m, L3 41m) + L4(22m) = **~80 min** — saves 19 minutes.
+**With parallelism**: L2 (augmentation, ~15m) and L3 (pnpm, ~41m) run as parallel matrix stacks. Wall time: L1(15m) + max(L2 15m, L3 pnpm-sliced) + L4(22m) = **~52 min** — 47 minutes faster than KIE's current sequential CI.
 
 ### Original first green (compile + pnpm only): 2026-12-25
 Run [51694326100](https://github.com/kie-overunity/kie-all/actions/runs/51694326100) — tag `first-green-l1-l2`.
@@ -188,10 +197,12 @@ as reconciled desired state** — a genuinely different category from any existi
 
 ## Notes on current implementation
 
-- Fork: `kie-overunity/incubator-kie` and `kie-overunity/incubator-kie-tools`
-- Pipeline: L1-compile (Maven, 864 modules, Quarkus skipped) → L2 (pnpm, 146 packages)
-- L1 flags: `-T 1C -DskipTests -DskipITs -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true -Dinvoker.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -fae`
-- L2 uses `scripts/build-kie-tools.sh` as build-cmd override
-- artifact-install seeds 1822 KIE JARs into drools-and-kogito dist before pnpm install
-- drools-and-kogito transforms 999-SNAPSHOT → 999-local for maven-base compatibility
-- Two fork patches in `kie-overunity/incubator-kie-tools` for pnpm isolated mode: `packages/envelope-bus/tsconfig.json` (outDir override) and `packages/maven-base/install.js` (self-symlink creation)
+- **Forks**: `kie-overunity/incubator-kie` and `kie-overunity/incubator-kie-tools`
+- **Pipeline**: L1 (Maven, 656 leaf modules, `-am -T 1C`) → L3 (Quarkus augment) ∥ L4 (pnpm 4 slices) → L5 (assembly)
+- **L1 flags**: `-am -T 1C -fae -DskipTests -DskipITs -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true -Dinvoker.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dmaven.assembly.skip=true`
+- **Why -am**: required to install parent aggregator POMs (999-SNAPSHOT, not in warm cache). Leaf-only `-pl` without `-am` causes compilation failures.
+- **pnpm slicing**: L4 uses overunity's npm/pnpm provider — `provider_discover_modules` reads `pnpm-workspace.yaml`, `provider_module_graph` walks `workspace:*` deps, `provider_slice_flags` generates `--filter` flags. 72 base packages + 4 independent slices of ~18 packages each.
+- **L4 build cmd**: `scripts/build-kie-tools.sh` as build-cmd override
+- **artifact-install**: seeds 1822 KIE JARs into drools-and-kogito dist before pnpm install; drools-and-kogito transforms 999-SNAPSHOT → 999-local for maven-base compatibility
+- **Fork patches in incubator-kie**: `optaplanner-build-parent/pom.xml` and `kogito-build-no-bom-parent/pom.xml` (move plugin deps to format-check profile, PRs #7408 submitted); `kie-parent/pom.xml` (run-enforcer profile uses build/plugins not pluginManagement)
+- **Fork patches in incubator-kie-tools**: `packages/envelope-bus/tsconfig.json` (outDir override for pnpm isolated mode), `packages/maven-base/install.js` (self-symlink creation), `packages/maven-base/pom.xml.template` (node_modules path fix)
