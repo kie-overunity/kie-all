@@ -232,7 +232,8 @@ Minimum commits required:
 - `prefix match` in `provider_module_graph` for cross-group dependency detection
 - `level4 needs: [level2]` in `reactor.yml` for L3∥L4 parallelism
 - `always checkout overunity scripts` in `build-level.yml` (no stale cache)
-- `-am` added to slice builds for plugin dependency resolution
+- `recursive leaf module discovery` in `provider_discover_modules` (commit `2da29bdf`) — required for no-am topological builds
+- `parent POM chain walking` in `provider_module_graph` (commit `573d8135`) — required to detect inherited plugin deps
 
 Check all these are on the main branch before starting.
 
@@ -279,27 +280,54 @@ dashboard:
 ### Step 3: Regenerate the topological compile levels (pipeline.yaml L1+L2)
 
 The L1 and L2 stacks in `docs/pipeline.yaml` are auto-generated from the
-incubator-kie module structure. When the module structure changes, regenerate:
+incubator-kie module structure. When the module structure changes (or on first
+setup), regenerate using this Python script:
 
-```bash
-cd kie-all
-git submodule update --init incubator-kie  # must be checked out
+```python
+import subprocess, os, yaml
 
-OVERUNITY_BUILD_PROVIDER=maven python3 .overunity/scripts/generate-slices.py \
-  --pipeline-fragment --collapse \
-  --pipeline docs/pipeline.yaml \
-  --config overunity.yaml \
-  --max-runners 4 \
-  --start-level 1 \
-  --level L1
+result = subprocess.run([
+    'python3', '.overunity/scripts/generate-slices.py',
+    '--pipeline-fragment', '--collapse',
+    '--pipeline', 'docs/pipeline.yaml',
+    '--config', 'overunity.yaml',
+    '--max-runners', '4', '--start-level', '1', '--level', 'L1'
+], capture_output=True, text=True,
+   env={**os.environ, 'OVERUNITY_BUILD_PROVIDER': 'maven'})
+
+output = result.stdout
+start = output.find('\n- id: ')
+end = output.find('\n--- end fragment ---')
+fragment_text = output[start:end if end != -1 else len(output)].strip()
+fragment_text = fragment_text.replace('- id: L1-compile', '- id: L1')
+fragment_text = fragment_text.replace('- id: L2-compile', '- id: L2')
+fragment_text = fragment_text.replace('depends-on: [L1-compile]', 'depends-on: [L1]')
+
+fragment_levels = yaml.safe_load(fragment_text)
+for l in fragment_levels:
+    l['timeout'] = 60  # 60 min timeout
+
+with open('docs/pipeline.yaml') as f:
+    orig = yaml.safe_load(f)
+
+rest = [l for l in orig['levels'] if l['id'] not in ('L1', 'L2')]
+orig['levels'] = fragment_levels + rest
+
+with open('docs/pipeline.yaml', 'w') as f:
+    yaml.dump(orig, f, default_flow_style=False, allow_unicode=True, sort_keys=False)
 ```
 
-Paste the output L1-compile and L2-compile fragment into `docs/pipeline.yaml`,
-renaming the level IDs from `L1-compile`/`L2-compile` to `L1`/`L2`.
+**Prerequisites before running:** `git submodule update --init incubator-kie`
 
-**Expected output:** 2 levels (58 root modules → 4 runners, 40 chain modules → 4 runners).
+**Expected output:** 2 levels (607 independent leaf modules → 4 runners in L1,
+49 chain modules → 4 runners in L2). No `-am` is added — the topological ordering
+ensures plugin-dep JAR producers are always in an earlier level than their consumers.
+
 If you see `1 topological level`, the dependency graph isn't working —
 check that `artifact-sweep-path: org` is in `overunity.yaml`.
+
+**Key insight:** The topology is not hand-authored — `generate-slices.py` computes it
+from the actual POM dependency graph. The installer (#149) will automate this step.
 
 ### Step 4: GitHub Pages for dashboard
 
@@ -527,8 +555,12 @@ Plugin deps (`<plugin><dependencies>`) are not in `<dependencies>` sections.
 `org.optaplanner:optaplanner-ide-config` and
 `org.kie:kie-no-external-managed-dependency-enforcer-rule` were invisible.
 
-**Fix:** Added `-am` (also-make) to the slice build command. Maven then builds
-reactor dependencies missing from the -pl list, including plugin-dep modules.
+**Fix:** Recursive leaf module discovery in `provider_discover_modules` (overunity
+`2da29bdf`) plus parent POM chain walking in `provider_module_graph` (overunity
+`573d8135`). The topology tool now puts plugin-dep JAR producers in an earlier
+topological level than their consumers, so the JARs are in `~/.m2` before they
+are needed. No `-am` required — `-am` on slice builds was a temporary workaround
+that this fix superseded.
 
 **5. Overunity scripts cache restored stale code**
 GitHub Actions `actions/cache` with `restore-keys: overunity-` matched older
@@ -543,12 +575,11 @@ even when the workflow file was current (c8c66149, -pl approach). The
 
 The installer should:
 1. Detect multi-Maven-group projects → recommend `artifact-sweep-path`
-2. Check for profile-conditional modules in root pom.xml → warn user
-3. Check for plugin-dep modules → recommend `-am` or level-based approach
-4. Offer BOTH strategies (level-based and slices: N) with recommendation
-5. Run `generate-slices.py --dry-run` and show projected wall-clock times
-6. For level-based: generate pipeline.yaml stacks with explicit -pl extra-args
-7. For slices: N: validate that profile modules and cross-group deps are handled
+2. Check for profile-conditional modules in root pom.xml → warn user (may need profile patches like format-check/run-enforcer)
+3. Run `generate-slices.py --pipeline-fragment --collapse` automatically → write L1+L2 topology into pipeline.yaml (this is Step 3 above, should require zero manual work from the adopter)
+4. Run `generate-slices.py --dry-run` and show projected wall-clock times
+5. Offer slices: N configuration per level based on --max-runners
+6. Validate that profile modules and cross-group deps are handled via artifact-sweep-path
 
 
 ---
