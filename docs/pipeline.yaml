@@ -73,6 +73,7 @@ levels:
 - id: L5
   depends-on:
   - L3
+  - L4
   timeout: 90
   build-cmd:
     incubity-kie: mvn -f incubator-kie/pom.xml -fae -DskipTests -DskipITs -Dinvoker.skip=true
