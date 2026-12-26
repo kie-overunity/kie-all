@@ -248,6 +248,54 @@ git config --global user.name "overunity"
 git config --global user.email "ci@overunity.dev"
 ```
 
+## Why overunity surfaces TypeScript errors KIE's CI misses
+
+**Discussion point for Tiago** — the pnpm build (L2) produces TypeScript compilation
+errors in packages that KIE's own CI never flags. Understanding why matters for the
+pitch.
+
+### Why KIE's CI misses them: turbo build output caching
+
+KIE's CI uses `bun` + `turbo` as the pnpm orchestrator. Turbo caches compiled `dist/`
+directories keyed by source content hash. If a package's source hasn't changed since
+the last successful build, turbo reuses the cached `dist/` and skips `tsc` entirely.
+
+For a 146-package workspace, this gives fast PR CI: a typical PR touching 2-3 packages
+only recompiles those packages + their dependents — 5-10 min instead of 36-41 min.
+
+**The trap**: a TypeScript API change in a shared package may silently break a downstream
+package's types — but turbo never recompiles the downstream package because *its* source
+hash didn't change. The error accumulates invisibly. No PR introduces it, so no PR's CI
+catches it.
+
+### Why overunity's CI does catch them
+
+1. **Fresh checkout every run** — no `dist/` directories from prior builds. Every
+   package's `build:prod` runs `tsc` from scratch.
+2. **No build output cache** — the warm cache covers dependencies (`~/.m2`, `~/.pnpm-store`,
+   browser binaries) but NOT compiled TypeScript outputs. These are categorically different.
+3. **Different compilation path** — `pnpm --filter ./pkg build:prod` calls `tsc -p tsconfig.json`
+   directly per package. KIE's turbo pipeline bundles compilations differently, and the
+   `${configDir}` tsconfig resolution (see `envelope-bus` fork patch) behaves differently.
+4. **Full package isolation** — pnpm isolated mode ensures each package's `node_modules`
+   contains only declared dependencies. Self-referential paths (packages importing from
+   their own `dist/` by package name) fail immediately rather than relying on symlinks
+   that exist in the workspace-linked case.
+
+### The trade-off KIE made vs what overunity offers
+
+| | KIE with turbo | overunity |
+|---|---|---|
+| PR feedback speed | Fast (5-10 min, incremental) | Fast (`resume_from=L2`, skips Maven) |
+| Full build correctness | ❌ Hides accumulated errors | ✅ Fresh compile catches everything |
+| Error attribution | Hard (turbo skipped it) | Clear (which package, which file) |
+| Build reproducibility | ❌ Depends on cache state | ✅ Same result every run |
+
+The key insight: **you don't have to choose between speed and correctness**. `resume_from`
+gives incremental speed at the pipeline level (skip unchanged levels); overunity gives
+correctness by never caching build outputs. Turbo optimises inside a level; overunity
+optimises across levels.
+
 ## Offline build status
 
 L1 (Maven, 864 modules): **fully offline** — warm cache provides all JARs, zero downloads from Central.
