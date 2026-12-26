@@ -731,3 +731,92 @@ Recommended N:
 The installer computes N by: total_test_time / target_per_runner (e.g. 10m).
 Total test time can be estimated from previous run timing data or heuristics.
 
+
+---
+
+## Session 2026-12-26 — Topology tool fixes + L2 parallelism problem
+
+### What was achieved
+
+1. **provider_discover_modules fixed** (overunity `2da29bdf`): Recursive leaf module
+   discovery. Now finds 656 actual leaf modules instead of 101 aggregators. This means
+   -pl lists are correct leaf paths, not aggregator paths.
+
+2. **provider_module_graph fixed** (overunity `6d962e73`): Full rewrite to operate at
+   leaf level (same granularity as discover_modules). Key design decisions:
+   - Builds `coord_to_leaf` map (groupId:artifactId → leaf path) for all 656 leaves
+   - Walks parent POM chain but uses `m:dependencies/m:dependency` (direct child XPath,
+     NOT `.//`) to pick up inherited `<dependencies>` without picking up
+     `<dependencyManagement>` BOM entries (which are version pinning, not build deps)
+   - Plugin deps read from leaf's own pom only (not parent pluginManagement)
+   - Verified: kie-api (depth 0), kie-util-maven-support (depth 1), kie-maven-plugin
+     (depth 14), kie-drools-exec-model-archetype (depth 16)
+
+3. **incubator-kie has 27 topological levels**: This is the key fact that shapes all
+   compile parallelism decisions. kie-api is at depth 0, but integration-test modules
+   are at depth 24+. The dependency chain is deep because KIE is a tightly-coupled monorepo.
+
+### Current pipeline structure (commit 3d24365)
+
+```
+L1: topo0 — 60 truly independent leaf modules, 4 runners, NO -am
+    (all deps are non-KIE, e.g. jakarta, slf4j — zero cross-runner deps)
+
+L2: topo1-26 — 596 chain modules, 4 runners, WITH -am
+    (depends-on L1 — L1 artifacts pre-installed before L2 starts)
+    (-am handles cross-runner deps within chains)
+
+L3: Quarkus augmentation, single runner -T 1C, depends-on L2
+
+L4: pnpm sliced 4×, depends-on L2, runs PARALLEL with L3
+
+L5: assembly, depends-on L3
+```
+
+### The open question for the next session
+
+**Does L2 (chains, 4 runners, -am) pass and is it faster than single-runner?**
+
+The core tradeoff:
+- GitHub runners have only 2 CPUs. Single-runner `-T 1C` = 2 CPUs.
+- 4 runners × 2 CPUs = 8 effective CPUs. With -am overhead, is net throughput still better?
+- -am overhead: Maven reads all 656 poms at startup (~30s), then rebuilds any
+  cross-runner deps from source (the main concern).
+
+What to check if L2 fails:
+1. Look at the first error (not cascade) — is it "artifact not found" or compile error?
+2. If "artifact not found": the failing module needs an artifact that's on another runner.
+   -am should have handled it. Check if -am was actually applied.
+3. If compile error: genuine code issue, not a topology problem.
+
+If L2 is slow (>25 min):
+- Each runner is rebuilding too many cross-runner deps via -am
+- Consider: split topo1 (22 modules) as a separate no-am level BEFORE the collapsed chains
+- topo1 deps are all topo0 (pre-built from L1) → safe no-am for topo1
+- topo2-26 chains (574 modules) with -am: smaller -am set because topo0+1 are in ~/.m2
+
+### Why -am is correct here (despite the name)
+
+-am does NOT mean "build everything." It means "build deps of my -pl list that aren't
+in ~/.m2." With the patched fork (format-check and run-enforcer profiles), -am no longer
+triggers SNAPSHOT plugin dep resolution at startup — that was the original problem.
+The only remaining -am overhead is cross-runner dep rebuilds.
+
+### Fork patches still required
+
+| Repo | File | Patch | Why needed |
+|---|---|---|---|
+| `incubator-kie` | `kie-parent/pom.xml` | enforcer deps → `run-enforcer` profile | Prevents SNAPSHOT resolution at Maven init |
+| `incubator-kie` | `optaplanner-build/optaplanner-build-parent/pom.xml` | formatter dep → `format-check` profile | Same |
+| `incubator-kie` | `kogito-build/kogito-build-no-bom-parent/pom.xml` | formatter dep → `format-check` profile | Same |
+| `incubator-kie-tools` | `packages/envelope-bus/tsconfig.json` | outDir fix | pnpm isolated mode |
+| `incubator-kie-tools` | `packages/maven-base/install.js` | self-symlink | pnpm isolated mode |
+
+### overunity improvements committed (available on main)
+
+All of these are committed to `mdproctor/overunity` main and immediately available:
+- `2da29bdf` recursive leaf discovery in `provider_discover_modules`
+- `573d8135` parent POM chain walking in `provider_module_graph` (old approach)
+- `aa88352b` leaf-level graph in `provider_module_graph` (correct approach)
+- `6d962e73` parent chain walking WITHOUT dependencyManagement (final correct fix)
+
