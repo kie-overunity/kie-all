@@ -13,7 +13,7 @@ levels:
 - id: L2
   depends-on:
   - L1
-  timeout: 90
+  timeout: 30
   stacks: []
   repos:
   - incubator-kie-tools
