@@ -19,13 +19,6 @@ build:
   pre-build-commands:
     - "echo 'MAVEN_OPTS=-Xmx5g -XX:+UseG1GC' >> $GITHUB_ENV"
 
-  # Pre-warm Maven plugin JARs for drools-and-kogito's internal Maven build.
-  # drools-and-kogito (a pnpm package) runs `mvn deploy` against dist-tmp/ POMs
-  # during pnpm install. Those POMs use the same plugin versions as incubator-kie.
-  # Without this, 628 Maven plugin JARs download from Central during L2.
-  warm-maven-poms:
-    - incubator-kie/pom.xml
-
   # Pre-warm Playwright browsers in warm-cache before L2 starts.
   # Requires extra-cache-path below so browsers persist across level jobs.
   warm-playwright: true

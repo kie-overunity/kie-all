@@ -26,6 +26,8 @@ harder to identify which patches are ours vs upstream.
 | `incubator-kie` | `kogito-build/kogito-build-no-bom-parent/pom.xml` | Move `kogito-ide-config` plugin dep to `format-check` profile (same reason) | [apache/incubator-kie#7408](https://github.com/apache/incubator-kie/pull/7408) — submitted 2026-12-26 |
 | `incubator-kie-tools` | `packages/envelope-bus/tsconfig.json` | Add `"compilerOptions": { "outDir": "dist" }, "include": ["src"]` | [apache/incubator-kie-tools#4135](https://github.com/apache/incubator-kie-tools/pull/4135) — submitted 2026-12-26 |
 | `incubator-kie-tools` | `packages/maven-base/install.js` | Append self-symlink creation for pnpm isolated mode | [apache/incubator-kie-tools#4135](https://github.com/apache/incubator-kie-tools/pull/4135) — submitted 2026-12-26 |
+| `incubator-kie` | all 876 `pom.xml` files | Replace `999-SNAPSHOT` → `999-overunity` (overunity-fork version — eliminates drools-and-kogito build-time transform) | Fork-only, never submit upstream |
+| `incubator-kie-tools` | `packages/root-env/env/index.js` | `KOGITO_RUNTIME_version` default: `999-20261203-local` → `999-overunity` | Fork-only, never submit upstream |
 
 **When an upstream PR merges:** remove the corresponding row from this table and drop the
 patch from the fork. Run `git rebase upstream/main` to verify the patch is gone cleanly.
@@ -169,12 +171,16 @@ Overunity feature implemented in `d873fb01` — commands run in each level build
 
 ## L2 pnpm state
 
+**After #12 (proper versioning):** drools-and-kogito exits early — no Maven build, no transform.
+
 - `artifact-install` in `pipeline.yaml` seeds 1822 KIE JARs → `drools-and-kogito/dist/1st-party-m2/repository`
-- `drools-and-kogito "Skip is on. Exiting."` in logs = seeding worked correctly (the skip guard fires when dist is already populated)
-- `DROOLS_AND_KOGITO__skip=false` in `scripts/build-kie-tools.sh` — drools-and-kogito runs and transforms `999-SNAPSHOT` → `999-20261203-local` versions that `maven-base` and other packages expect
-- `maven-base` previously failed needing `kogito-apps-bom:999-20261203-local` — this is what drools-and-kogito produces
-- Do NOT set `DROOLS_AND_KOGITO__skip=true` — that skips the version transform and downstream packages fail
+- These are `999-overunity` JARs (produced by L1 from the patched fork)
+- `drools-and-kogito` install.js fires the **non-local version skip guard** (line 37-44): `versions.kogito="999-overunity"` does not end in `-local` → "Detected a non-local version... Done." (exits in seconds)
+- `maven-base` install.js sets `version.org.kie.kogito=999-overunity`; `maven.repo.local.tail` resolves `kogito-apps-bom:999-overunity` from the seeded `dist/1st-party-m2/repository` ✓
+- Do NOT set `DROOLS_AND_KOGITO__skip=true` — the non-local guard already handles exit cleanly
 - Do NOT set Maven offline mode — `maven-base` runs `mvn help:evaluate` which needs to download the maven-help plugin on first run
+
+**Version alignment invariant:** `KOGITO_RUNTIME_version` in `root-env/env/index.js` and the Maven `<version>` in all `incubator-kie` POMs MUST match. After each upstream rebase of `incubator-kie`, re-run the sed patch (see Fork maintenance table) to restore `999-overunity`.
 
 ### L2 known tool requirements
 

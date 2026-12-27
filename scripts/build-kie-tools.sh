@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build script for incubator-kie-tools
-# Called by overunity pipeline L1 build-cmd.
+# Called by overunity pipeline L2 build-cmd.
 # Artifact seeding (org/kie, org/drools etc → drools-and-kogito dist) is
 # handled by overunity's artifact-install step in pipeline.yaml before this runs.
 
@@ -32,30 +32,15 @@ git -C "$TOOLS_DIR" add .
 git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
 
 # Install all workspace packages.
-# DROOLS_AND_KOGITO__skip=true: prevents install.js from cleaning the dist
-# folder that overunity's artifact-install step already seeded with L0 Maven
-# artifacts. We write buildInfo.json after install when env module is available.
+# drools-and-kogito exits early: KOGITO_RUNTIME_version=999-overunity does not end
+# in -local, so install.js fires the skip guard at line 37-44 ("Detected a non-local
+# version... Done."). No clone, no Maven build, no version transform.
+# Artifact-install already seeded drools-and-kogito/dist/ with 999-overunity JARs
+# from L1; maven.repo.local.tail resolves from there.
 echo "=== pnpm install ==="
 cd "$TOOLS_DIR"
-# Allow drools-and-kogito to run — it transforms 999-SNAPSHOT artifacts from L0
-# into 999-20261203-local versions that maven-base and other packages expect.
-# The 1822 jars seeded from L0 via artifact-install are in its -Dmaven.repo.local.tail.
-DROOLS_AND_KOGITO__skip=false pnpm install
+pnpm install
 echo "  node_modules bins: $(ls node_modules/.bin/ 2>/dev/null | wc -l | tr -d ' ')"
-
-# Write drools-and-kogito buildInfo.json now that env module is installed.
-# This marks the seeded dist as valid so future builds say "Nothing to do."
-DROOLS_PKG="$TOOLS_DIR/packages/drools-and-kogito"
-DROOLS_BUILDINFO="$DROOLS_PKG/dist/buildInfo.json"
-mkdir -p "$DROOLS_PKG/dist"
-KOGITO_VERSION=$(node -e "try{const e=require('$DROOLS_PKG/env/index.js');console.log(e.env.versions.kogito)}catch(e){console.log('')}" 2>/dev/null || echo "")
-DROOLS_GITREF=$(node -e "try{const e=require('$DROOLS_PKG/env/index.js');console.log(e.env.droolsAndKogito.repos.drools.gitRef)}catch(e){console.log('')}" 2>/dev/null || echo "")
-if [ -n "$KOGITO_VERSION" ] && [ -n "$DROOLS_GITREF" ]; then
-  echo "{\"kogitoVersion\":\"$KOGITO_VERSION\",\"droolsRepoGitRef\":\"$DROOLS_GITREF\"}" > "$DROOLS_BUILDINFO"
-  echo "  buildInfo.json written (kogitoVersion=$KOGITO_VERSION droolsGitRef=$DROOLS_GITREF)"
-else
-  echo "  Warning: could not write buildInfo.json — env module unavailable"
-fi
 
 # @kie-tools-core/envelope-bus has src-tests/ that import from themselves via
 # @kie-tools-core/envelope-bus/dist/api — a self-referential package import.
