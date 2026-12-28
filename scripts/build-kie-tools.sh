@@ -31,16 +31,24 @@ git -C "$TOOLS_DIR" init
 git -C "$TOOLS_DIR" add .
 git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
 
-# Copy L1 KIE JARs from drools-and-kogito/dist (seeded by artifact-install) into
-# ~/.m2/repository before pnpm install runs. maven-base's install script runs
-# "mvn clean install -DskipTests" which needs kogito-apps-bom:999-overunity to
-# read the POM. maven.repo.local.tail is unreliable for BOM POM resolution;
-# ~/.m2 is always checked first and always works.
+# Diagnostic: check path state before pnpm install
+BOM_PATH="$HOME/.m2/repository/org/kie/kogito/kogito-apps-bom/999-overunity/kogito-apps-bom-999-overunity.pom"
 DROOLS_DIST="$TOOLS_DIR/packages/drools-and-kogito/dist/1st-party-m2/repository"
+if [ -f "$BOM_PATH" ]; then
+  echo "  BOM at correct path: $BOM_PATH"
+else
+  echo "  BOM NOT at ~/.m2/repository/org/kie/kogito/..."
+  echo "  ~/.m2/repository/org contents: $(ls "$HOME/.m2/repository/org" 2>/dev/null | tr '\n' ' ')"
+  echo "  drools-and-kogito dist top-level: $(ls "$DROOLS_DIST" 2>/dev/null | tr '\n' ' ')"
+fi
+
+# Copy L1 KIE JARs from drools-and-kogito/dist to the correct Maven path.
+# artifact-install strips the filter prefix (org/kie → kogito/...).
+# We need org/kie/kogito/... in ~/.m2 for maven-base's mvn to find kogito-apps-bom.
 if [ -d "$DROOLS_DIST" ]; then
-  mkdir -p "$HOME/.m2/repository"
-  cp -rn "$DROOLS_DIST/." "$HOME/.m2/repository/"
-  echo "  Seeded KIE JARs into ~/.m2/repository"
+  mkdir -p "$HOME/.m2/repository/org/kie"
+  cp -rn "$DROOLS_DIST/." "$HOME/.m2/repository/org/kie/"
+  echo "  Seeded KIE JARs into ~/.m2/repository/org/kie"
 fi
 
 # Install all workspace packages.
