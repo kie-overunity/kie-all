@@ -31,25 +31,34 @@ git -C "$TOOLS_DIR" init
 git -C "$TOOLS_DIR" add .
 git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
 
-# Diagnostic: check path state before pnpm install
-BOM_PATH="$HOME/.m2/repository/org/kie/kogito/kogito-apps-bom/999-overunity/kogito-apps-bom-999-overunity.pom"
 DROOLS_DIST="$TOOLS_DIR/packages/drools-and-kogito/dist/1st-party-m2/repository"
-if [ -f "$BOM_PATH" ]; then
-  echo "  BOM at correct path: $BOM_PATH"
-else
-  echo "  BOM NOT at ~/.m2/repository/org/kie/kogito/..."
-  echo "  ~/.m2/repository/org/kie contents: $(ls "$HOME/.m2/repository/org/kie" 2>/dev/null | tr '\n' ' ')"
-  echo "  drools-and-kogito dist top-level: $(ls "$DROOLS_DIST" 2>/dev/null | tr '\n' ' ')"
-  echo "  kogito-apps-bom in dist: $(find "$DROOLS_DIST" -path "*kogito-apps-bom*" -name "*.pom" 2>/dev/null | head -3)"
-fi
 
-# Copy L1 KIE JARs from drools-and-kogito/dist to the correct Maven path.
-# artifact-install strips the filter prefix (org/kie → kogito/...).
-# We need org/kie/kogito/... in ~/.m2 for maven-base's mvn to find kogito-apps-bom.
-if [ -d "$DROOLS_DIST" ]; then
-  mkdir -p "$HOME/.m2/repository/org/kie"
-  cp -rn "$DROOLS_DIST/." "$HOME/.m2/repository/org/kie/"
-  echo "  Seeded KIE JARs into ~/.m2/repository/org/kie"
+# kogito-apps-bom fails to install in L1 due to a parallel build race: its BOM
+# imports (kogito-quarkus-bom etc.) are unresolvable at POM reading time when
+# Maven processes it concurrently with its prerequisites. With -fae the L1 build
+# succeeds but kogito-apps-bom is never installed to ~/.m2.
+#
+# Fix: create a minimal stub POM so maven-base's "mvn clean install" can read its
+# own pom.xml.template (which imports kogito-apps-bom) without going to Central.
+# The stub has no dependency management — downstream packages get real KIE JARs
+# from ~/.m2 (org.kie:* artifacts installed correctly by L1).
+BOM_DIR="$HOME/.m2/repository/org/kie/kogito/kogito-apps-bom/999-overunity"
+if [ ! -f "$BOM_DIR/kogito-apps-bom-999-overunity.pom" ]; then
+  mkdir -p "$BOM_DIR"
+  python3 -c "
+import pathlib
+pom = '''<?xml version=\"1.0\" encoding=\"UTF-8\"?>
+<project>
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.kie.kogito</groupId>
+  <artifactId>kogito-apps-bom</artifactId>
+  <version>999-overunity</version>
+  <packaging>pom</packaging>
+</project>
+'''
+pathlib.Path('$BOM_DIR/kogito-apps-bom-999-overunity.pom').write_text(pom)
+"
+  echo "  Created stub kogito-apps-bom-999-overunity.pom"
 fi
 
 # Install all workspace packages.
