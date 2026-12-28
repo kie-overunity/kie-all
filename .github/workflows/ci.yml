@@ -7,7 +7,11 @@ on:
   workflow_dispatch:
     inputs:
       resume_from:
-        description: 'Resume from level (e.g. L1)'
+        description: 'Resume from level (e.g. L2)'
+        required: false
+        default: ''
+      source_run_id:
+        description: 'Run ID to source artifacts from when resuming (e.g. the last L1-passing run)'
         required: false
         default: ''
       build_mode:
@@ -26,6 +30,7 @@ jobs:
     with:
       config_path: overunity.yaml
       resume_from: ${{ inputs.resume_from || '' }}
+      source_run_id: ${{ inputs.source_run_id || '' }}
       build_mode: ${{ inputs.build_mode || 'compile' }}
     secrets:
       GH_PAT: ${{ secrets.GH_PAT }}
