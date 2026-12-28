@@ -33,32 +33,31 @@ git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
 
 DROOLS_DIST="$TOOLS_DIR/packages/drools-and-kogito/dist/1st-party-m2/repository"
 
+# Install parent/BOM POMs that failed in L1's parallel build.
+# Two categories of failures:
+# 1. BOM POMs with BOM imports that race during Maven POM initialization (-T 1C)
+# 2. Parent POMs needed by jbang's dependency resolution (drools-build-parent etc.)
+# By L2, all prerequisites ARE in ~/.m2 from L1's merge.
+echo "=== installing parent/BOM POMs ==="
+git -C "$WORKSPACE_ROOT" submodule update --init incubator-kie 2>&1 | tail -3
+mvn -f "$WORKSPACE_ROOT/incubator-kie/pom.xml" -am \
+    -DskipTests -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true \
+    -ntp -q install \
+    -pl kie-parent,kie-parent-drools,build-parent,kie-quarkus-build-parent,bom/kie-core-bom,bom/drools-bom,bom/kie-efesto-bom,bom/kie-dmn-bom,bom/kie-pmml-bom,kogito-runtimes-parent,kogito-build/kogito-build-no-bom-parent,kogito-build/kogito-build-parent,kogito-build/kogito-kie-bom,kogito-bom,kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom
+echo "  parent/BOM POMs installed"
+
 # dmn-marshaller-backend-compatibility-tester uses jbang with
-# -DdroolsAndKogitoLocalM2Repo pointing at drools-and-kogito/dist/.
-# artifact-install strips the group prefix (org/kie, org/drools etc.),
-# so dist has kie-api/ not org/kie/kie-api/. jbang's Maven resolver
-# needs the full org/groupId/artifactId path. Copy from ~/.m2 (which
-# has correct structure from L1's merge) into the dist.
+# //REPOS droolsAndKogito=file://${droolsAndKogitoLocalM2Repo}
+# artifact-install strips group prefix (org/kie -> kie-api/...) so jbang can't
+# find org.kie:kie-api:999-overunity at org/kie/kie-api/... path.
+# Copy from ~/.m2 (correct Maven structure, includes freshly-installed POMs)
+# AFTER the BOM pre-install so all parent/BOM POMs are included.
 mkdir -p "$DROOLS_DIST/org/kie" "$DROOLS_DIST/org/drools" "$DROOLS_DIST/org/jbpm" "$DROOLS_DIST/org/optaplanner"
 cp -rn "$HOME/.m2/repository/org/kie/." "$DROOLS_DIST/org/kie/" 2>/dev/null || true
 cp -rn "$HOME/.m2/repository/org/drools/." "$DROOLS_DIST/org/drools/" 2>/dev/null || true
 cp -rn "$HOME/.m2/repository/org/jbpm/." "$DROOLS_DIST/org/jbpm/" 2>/dev/null || true
 cp -rn "$HOME/.m2/repository/org/optaplanner/." "$DROOLS_DIST/org/optaplanner/" 2>/dev/null || true
-
-# Install org.kie.kogito BOM POMs that failed in L1's parallel build.
-# Root cause: BOM imports in <dependencyManagement> are not tracked by Maven
-# reactor ordering, so kogito-apps-bom (which imports kogito-quarkus/bom) races
-# with its prerequisites under -T 1C and fails at POM initialization time.
-# By L2, all prerequisites ARE in ~/.m2 from L1's merge. We initialize the
-# incubator-kie submodule and run a targeted sequential install of just the
-# BOM POMs before pnpm install needs them (maven-base imports kogito-apps-bom).
-echo "=== installing org.kie.kogito BOM POMs ==="
-git -C "$WORKSPACE_ROOT" submodule update --init incubator-kie 2>&1 | tail -3
-mvn -f "$WORKSPACE_ROOT/incubator-kie/pom.xml" -am \
-    -DskipTests -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true \
-    -ntp -q install \
-    -pl bom/kie-core-bom,bom/drools-bom,bom/kie-efesto-bom,bom/kie-dmn-bom,bom/kie-pmml-bom,kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom
-echo "  kogito BOM POMs installed"
+echo "  jbang dist Maven paths seeded"
 
 # Install all workspace packages.
 # drools-and-kogito exits early: KOGITO_RUNTIME_version=999-overunity does not end
