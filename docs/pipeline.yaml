@@ -21,13 +21,13 @@ levels:
     incubator-kie-tools: bash scripts/build-kie-tools.sh
   artifact-install:
   - filter: org/kie
-    target: ~/.m2/repository
+    target: incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository
   - filter: org/drools
-    target: ~/.m2/repository
+    target: incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository
   - filter: org/jbpm
-    target: ~/.m2/repository
+    target: incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository
   - filter: org/optaplanner
-    target: ~/.m2/repository
+    target: incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository
   slices: 4
   provider: pnpm
 - id: L3

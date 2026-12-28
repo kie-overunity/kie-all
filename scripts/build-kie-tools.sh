@@ -31,12 +31,22 @@ git -C "$TOOLS_DIR" init
 git -C "$TOOLS_DIR" add .
 git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
 
+# Copy L1 KIE JARs from drools-and-kogito/dist (seeded by artifact-install) into
+# ~/.m2/repository before pnpm install runs. maven-base's install script runs
+# "mvn clean install -DskipTests" which needs kogito-apps-bom:999-overunity to
+# read the POM. maven.repo.local.tail is unreliable for BOM POM resolution;
+# ~/.m2 is always checked first and always works.
+DROOLS_DIST="$TOOLS_DIR/packages/drools-and-kogito/dist/1st-party-m2/repository"
+if [ -d "$DROOLS_DIST" ]; then
+  mkdir -p "$HOME/.m2/repository"
+  cp -rn "$DROOLS_DIST/." "$HOME/.m2/repository/"
+  echo "  Seeded KIE JARs into ~/.m2/repository"
+fi
+
 # Install all workspace packages.
 # drools-and-kogito exits early: KOGITO_RUNTIME_version=999-overunity does not end
 # in -local, so install.js fires the skip guard at line 37-44 ("Detected a non-local
 # version... Done."). No clone, no Maven build, no version transform.
-# Artifact-install already seeded drools-and-kogito/dist/ with 999-overunity JARs
-# from L1; maven.repo.local.tail resolves from there.
 echo "=== pnpm install ==="
 cd "$TOOLS_DIR"
 pnpm install
