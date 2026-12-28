@@ -46,16 +46,6 @@ mvn -f "$WORKSPACE_ROOT/incubator-kie/pom.xml" -am \
     -pl bom/kie-core-bom,bom/drools-bom,bom/kie-efesto-bom,bom/kie-dmn-bom,bom/kie-pmml-bom,kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom
 echo "  kogito BOM POMs installed"
 
-# dmn-marshaller-backend-compatibility-tester uses jbang with:
-#   //REPOS droolsAndKogito=file://${droolsAndKogitoLocalM2Repo}
-# droolsAndKogitoLocalM2Repo is hardcoded in TypeScript to point at this dist.
-# Replace dist with a symlink to ~/.m2/repository so jbang's file:// URL
-# resolves to ~/.m2 which has the correct org/kie/kie-api/... Maven structure.
-# Must be done AFTER BOM pre-install so ~/.m2 has all parent/BOM POMs installed.
-rm -rf "$DROOLS_DIST"
-mkdir -p "$(dirname "$DROOLS_DIST")"
-ln -sf "$HOME/.m2/repository" "$DROOLS_DIST"
-echo "  jbang dist -> ~/.m2/repository symlink created"
 
 # Install all workspace packages.
 # drools-and-kogito exits early: KOGITO_RUNTIME_version=999-overunity does not end
