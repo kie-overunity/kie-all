@@ -182,6 +182,14 @@ Overunity feature implemented in `d873fb01` — commands run in each level build
 
 **Version alignment invariant:** `KOGITO_RUNTIME_version` in `root-env/env/index.js` and the Maven `<version>` in all `incubator-kie` POMs MUST match. After each upstream rebase of `incubator-kie`, re-run the sed patch (see Fork maintenance table) to restore `999-overunity`.
 
+### Why 999-overunity (fork workaround) vs upstream path
+
+`999-overunity` is a fork-specific workaround. The only requirement is that the version does not end in `-local` (so the skip guard fires) and does not exist in any public Maven repo (so resolution falls through to `~/.m2`).
+
+**Why we can't just use `999-SNAPSHOT` here:** The upstream `KOGITO_RUNTIME_version` default is `999-20261203-local`. That string IS in the upstream Apache repo (`incubator-kie-tools`), which we can't change without an upstream PR. We also can't leave the Maven POMs at `999-SNAPSHOT` while setting `KOGITO_RUNTIME_version=999-SNAPSHOT` without touching the upstream default — doing so in `build-kie-tools.sh` would work but is fragile and non-obvious.
+
+**What Apache KIE would do if they adopted this natively:** One upstream change — set `KOGITO_RUNTIME_version` default from `999-20261203-local` to `999-SNAPSHOT` in `root-env/env/index.js`. No POM patching needed. L1 builds `999-SNAPSHOT` JARs into `~/.m2`; drools-and-kogito exits early; maven-base resolves `999-SNAPSHOT` from `~/.m2`. Our 877-file sed patch and the `-overunity` suffix are entirely because we're operating on a fork rather than the upstream.
+
 ### L2 known tool requirements
 
 | Tool | Why | How installed |
