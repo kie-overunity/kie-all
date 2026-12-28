@@ -9,7 +9,7 @@ levels:
   level-flags: -am -T 1C -fae -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true
     -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true
     -Dsurefire.redirectTestOutputToFile=true -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true
-    -Dquarkus.container-image.build=false
+    -Dquarkus.container-image.build=false -Dmaven.assembly.skip=true
 - id: L2
   depends-on:
   - L1
