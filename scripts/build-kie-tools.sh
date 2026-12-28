@@ -33,6 +33,18 @@ git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
 
 DROOLS_DIST="$TOOLS_DIR/packages/drools-and-kogito/dist/1st-party-m2/repository"
 
+# dmn-marshaller-backend-compatibility-tester uses jbang with
+# -DdroolsAndKogitoLocalM2Repo pointing at drools-and-kogito/dist/.
+# artifact-install strips the group prefix (org/kie, org/drools etc.),
+# so dist has kie-api/ not org/kie/kie-api/. jbang's Maven resolver
+# needs the full org/groupId/artifactId path. Copy from ~/.m2 (which
+# has correct structure from L1's merge) into the dist.
+mkdir -p "$DROOLS_DIST/org/kie" "$DROOLS_DIST/org/drools" "$DROOLS_DIST/org/jbpm" "$DROOLS_DIST/org/optaplanner"
+cp -rn "$HOME/.m2/repository/org/kie/." "$DROOLS_DIST/org/kie/" 2>/dev/null || true
+cp -rn "$HOME/.m2/repository/org/drools/." "$DROOLS_DIST/org/drools/" 2>/dev/null || true
+cp -rn "$HOME/.m2/repository/org/jbpm/." "$DROOLS_DIST/org/jbpm/" 2>/dev/null || true
+cp -rn "$HOME/.m2/repository/org/optaplanner/." "$DROOLS_DIST/org/optaplanner/" 2>/dev/null || true
+
 # Install org.kie.kogito BOM POMs that failed in L1's parallel build.
 # Root cause: BOM imports in <dependencyManagement> are not tracked by Maven
 # reactor ordering, so kogito-apps-bom (which imports kogito-quarkus/bom) races
