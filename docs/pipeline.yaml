@@ -15,7 +15,9 @@ levels:
   - L1
   timeout: 10
   stacks:
-  - - incubator-kie
+  - repos:
+    - incubator-kie
+    name: incubator-kie
   build-cmd:
     incubator-kie: mvn -f incubator-kie/pom.xml -am -DskipTests -Denforcer.skip=true
       -Dcheckstyle.skip=true -Dformatter.skip=true -q install -pl
