@@ -38,13 +38,17 @@ DROOLS_DIST="$TOOLS_DIR/packages/drools-and-kogito/dist/1st-party-m2/repository"
 # 1. BOM POMs with BOM imports that race during Maven POM initialization (-T 1C)
 # 2. Parent POMs needed by jbang's dependency resolution (drools-build-parent etc.)
 # By L2, all prerequisites ARE in ~/.m2 from L1's merge.
-echo "=== installing org.kie.kogito BOM POMs ==="
+echo "=== installing KIE artifacts for jbang + BOM POMs ==="
 git -C "$WORKSPACE_ROOT" submodule update --init incubator-kie 2>&1 | tail -3
 mvn -f "$WORKSPACE_ROOT/incubator-kie/pom.xml" -am \
     -DskipTests -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true \
     -ntp -q install \
-    -pl bom/kie-core-bom,bom/drools-bom,bom/kie-efesto-bom,bom/kie-dmn-bom,bom/kie-pmml-bom,kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom
-echo "  kogito BOM POMs installed"
+    -pl kie-api,kie-internal,kie-dmn/kie-dmn-api,kie-dmn/kie-dmn-model,kie-dmn/kie-dmn-core,kie-dmn/kie-dmn-validation,bom/kie-core-bom,bom/drools-bom,bom/kie-efesto-bom,bom/kie-dmn-bom,bom/kie-pmml-bom,kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom
+echo "  KIE artifacts + BOM POMs installed"
+
+# Tell jbang where to find KIE runtime JARs — use ~/.m2 since drools-and-kogito
+# exits early (non-local version) and L1 installed the JARs there.
+export DROOLS_AND_KOGITO_LOCAL_M2_REPO="$HOME/.m2/repository"
 
 
 # Install all workspace packages.
