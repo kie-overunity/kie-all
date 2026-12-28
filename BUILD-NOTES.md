@@ -171,14 +171,23 @@ Overunity feature implemented in `d873fb01` — commands run in each level build
 
 ## L2 pnpm state
 
-**After #12 (proper versioning):** drools-and-kogito exits early — no Maven build, no transform.
+**After #12 (proper versioning — 2026-12-28):** drools-and-kogito exits early — no Maven build, no transform.
 
-- `artifact-install` in `pipeline.yaml` seeds 1822 KIE JARs → `drools-and-kogito/dist/1st-party-m2/repository`
-- These are `999-overunity` JARs (produced by L1 from the patched fork)
-- `drools-and-kogito` install.js fires the **non-local version skip guard** (line 37-44): `versions.kogito="999-overunity"` does not end in `-local` → "Detected a non-local version... Done." (exits in seconds)
-- `maven-base` install.js sets `version.org.kie.kogito=999-overunity`; `maven.repo.local.tail` resolves `kogito-apps-bom:999-overunity` from the seeded `dist/1st-party-m2/repository` ✓
-- Do NOT set `DROOLS_AND_KOGITO__skip=true` — the non-local guard already handles exit cleanly
-- Do NOT set Maven offline mode — `maven-base` runs `mvn help:evaluate` which needs to download the maven-help plugin on first run
+- `drools-and-kogito` install.js fires the **non-local version skip guard** (line 37-44): `versions.kogito="999-overunity"` does not end in `-local` → "Detected a non-local version... Done." (exits in seconds) ✓
+- `build-kie-tools.sh` pre-installs `org.kie.kogito` BOM POMs before `pnpm install`. Root cause: Maven's parallel build (`-T 1C`) in L1 causes BOM POM initialization races — modules importing each other via `<dependencyManagement><scope>import</scope>` race with their prerequisites during POM reading. `kogito-apps-bom`, `bom/kie-core-bom`, `bom/drools-bom`, `bom/kie-efesto-bom`, `bom/kie-dmn-bom`, `bom/kie-pmml-bom` and several others fail to install in L1. The `build-kie-tools.sh` pre-install runs them sequentially after L1's merge puts prerequisites in `~/.m2`.
+- `maven-base` install.js sets `version.org.kie.kogito=999-overunity` and runs `mvn clean install -DskipTests` successfully ✓
+
+### Pre-existing L2 build failures revealed by #12
+
+Before #12, L2 always TIMED OUT at 30 min because drools-and-kogito consumed 15-20 min. The pnpm build never ran to completion. After #12 eliminates the timeout, **pre-existing build failures** are revealed:
+
+**1. jbang can't find `kie-api:999-overunity` from Central**
+Some packages (e.g. `extended-services-java`) use jbang to run Java. jbang resolves from Maven Central; `999-overunity` doesn't exist there. Fix: configure jbang to use `~/.m2` as the local Maven repo. This is the same problem that existed with `999-20261203-local` — it also didn't exist in Central. These packages NEVER successfully built in this pipeline.
+
+**2. `drools-lsp/drools-completion` compilation failure — `org.antlr.v4.runtime` missing**
+`drools-lsp/drools-completion` compiles Java against drools libs. antlr4 should come transitively from drools deps, but the BOM chain may still have gaps causing incomplete dependency management. Investigate which BOM is missing antlr4 version pinning.
+
+Both are tracked as new issues (#17 and #18 respectively). They're pre-existing — hidden by the drools-and-kogito timeout, not introduced by #12.
 
 **Version alignment invariant:** `KOGITO_RUNTIME_version` in `root-env/env/index.js` and the Maven `<version>` in all `incubator-kie` POMs MUST match. After each upstream rebase of `incubator-kie`, re-run the sed patch (see Fork maintenance table) to restore `999-overunity`.
 
