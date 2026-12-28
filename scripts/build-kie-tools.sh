@@ -45,7 +45,7 @@ git -C "$WORKSPACE_ROOT" submodule update --init incubator-kie 2>&1 | tail -3
 mvn -f "$WORKSPACE_ROOT/incubator-kie/pom.xml" -am \
     -DskipTests -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true \
     -ntp -q install \
-    -pl kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom
+    -pl bom/kie-core-bom,bom/drools-bom,bom/kie-efesto-bom,bom/kie-dmn-bom,bom/kie-pmml-bom,kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom
 echo "  kogito BOM POMs installed"
 
 # Install all workspace packages.
