@@ -46,18 +46,16 @@ mvn -f "$WORKSPACE_ROOT/incubator-kie/pom.xml" -am \
     -pl kie-parent,kie-parent-drools,build-parent,kie-quarkus-build-parent,bom/kie-core-bom,bom/drools-bom,bom/kie-efesto-bom,bom/kie-dmn-bom,bom/kie-pmml-bom,kogito-runtimes-parent,kogito-build/kogito-build-no-bom-parent,kogito-build/kogito-build-parent,kogito-build/kogito-kie-bom,kogito-bom,kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom
 echo "  parent/BOM POMs installed"
 
-# dmn-marshaller-backend-compatibility-tester uses jbang with
-# //REPOS droolsAndKogito=file://${droolsAndKogitoLocalM2Repo}
-# artifact-install strips group prefix (org/kie -> kie-api/...) so jbang can't
-# find org.kie:kie-api:999-overunity at org/kie/kie-api/... path.
-# Copy from ~/.m2 (correct Maven structure, includes freshly-installed POMs)
-# AFTER the BOM pre-install so all parent/BOM POMs are included.
-mkdir -p "$DROOLS_DIST/org/kie" "$DROOLS_DIST/org/drools" "$DROOLS_DIST/org/jbpm" "$DROOLS_DIST/org/optaplanner"
-cp -rn "$HOME/.m2/repository/org/kie/." "$DROOLS_DIST/org/kie/" 2>/dev/null || true
-cp -rn "$HOME/.m2/repository/org/drools/." "$DROOLS_DIST/org/drools/" 2>/dev/null || true
-cp -rn "$HOME/.m2/repository/org/jbpm/." "$DROOLS_DIST/org/jbpm/" 2>/dev/null || true
-cp -rn "$HOME/.m2/repository/org/optaplanner/." "$DROOLS_DIST/org/optaplanner/" 2>/dev/null || true
-echo "  jbang dist Maven paths seeded"
+# dmn-marshaller-backend-compatibility-tester uses jbang with:
+#   //REPOS droolsAndKogito=file://${droolsAndKogitoLocalM2Repo}
+# droolsAndKogitoLocalM2Repo is hardcoded in TypeScript to point at this dist.
+# Replace dist with a symlink to ~/.m2/repository so jbang's file:// URL
+# resolves to ~/.m2 which has the correct org/kie/kie-api/... Maven structure.
+# Must be done AFTER BOM pre-install so ~/.m2 has all parent/BOM POMs installed.
+rm -rf "$DROOLS_DIST"
+mkdir -p "$(dirname "$DROOLS_DIST")"
+ln -sf "$HOME/.m2/repository" "$DROOLS_DIST"
+echo "  jbang dist -> ~/.m2/repository symlink created"
 
 # Install all workspace packages.
 # drools-and-kogito exits early: KOGITO_RUNTIME_version=999-overunity does not end
