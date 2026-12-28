@@ -38,8 +38,9 @@ if [ -f "$BOM_PATH" ]; then
   echo "  BOM at correct path: $BOM_PATH"
 else
   echo "  BOM NOT at ~/.m2/repository/org/kie/kogito/..."
-  echo "  ~/.m2/repository/org contents: $(ls "$HOME/.m2/repository/org" 2>/dev/null | tr '\n' ' ')"
+  echo "  ~/.m2/repository/org/kie contents: $(ls "$HOME/.m2/repository/org/kie" 2>/dev/null | tr '\n' ' ')"
   echo "  drools-and-kogito dist top-level: $(ls "$DROOLS_DIST" 2>/dev/null | tr '\n' ' ')"
+  echo "  kogito-apps-bom in dist: $(find "$DROOLS_DIST" -path "*kogito-apps-bom*" -name "*.pom" 2>/dev/null | head -3)"
 fi
 
 # Copy L1 KIE JARs from drools-and-kogito/dist to the correct Maven path.
