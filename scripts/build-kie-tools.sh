@@ -33,6 +33,21 @@ git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
 
 DROOLS_DIST="$TOOLS_DIR/packages/drools-and-kogito/dist/1st-party-m2/repository"
 
+# Install org.kie.kogito BOM POMs that failed in L1's parallel build.
+# Root cause: BOM imports in <dependencyManagement> are not tracked by Maven
+# reactor ordering, so kogito-apps-bom (which imports kogito-quarkus/bom) races
+# with its prerequisites under -T 1C and fails at POM initialization time.
+# By L2, all prerequisites ARE in ~/.m2 from L1's merge. We initialize the
+# incubator-kie submodule and run a targeted sequential install of just the
+# BOM POMs before pnpm install needs them (maven-base imports kogito-apps-bom).
+echo "=== installing org.kie.kogito BOM POMs ==="
+git -C "$WORKSPACE_ROOT" submodule update --init incubator-kie 2>&1 | tail -3
+mvn -f "$WORKSPACE_ROOT/incubator-kie/pom.xml" -am \
+    -DskipTests -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true \
+    -ntp -q install \
+    -pl kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom
+echo "  kogito BOM POMs installed"
+
 # Install all workspace packages.
 # drools-and-kogito exits early: KOGITO_RUNTIME_version=999-overunity does not end
 # in -local, so install.js fires the skip guard at line 37-44 ("Detected a non-local
