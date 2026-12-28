@@ -10,6 +10,7 @@ levels:
     -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true
     -Dsurefire.redirectTestOutputToFile=true -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true
     -Dquarkus.container-image.build=false -Dmaven.assembly.skip=true
+    "-Dproject.build.outputTimestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 - id: L2
   depends-on:
   - L1
