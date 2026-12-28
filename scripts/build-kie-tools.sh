@@ -33,34 +33,6 @@ git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
 
 DROOLS_DIST="$TOOLS_DIR/packages/drools-and-kogito/dist/1st-party-m2/repository"
 
-# kogito-apps-bom fails to install in L1 due to a parallel build race: its BOM
-# imports (kogito-quarkus-bom etc.) are unresolvable at POM reading time when
-# Maven processes it concurrently with its prerequisites. With -fae the L1 build
-# succeeds but kogito-apps-bom is never installed to ~/.m2.
-#
-# Fix: create a minimal stub POM so maven-base's "mvn clean install" can read its
-# own pom.xml.template (which imports kogito-apps-bom) without going to Central.
-# The stub has no dependency management — downstream packages get real KIE JARs
-# from ~/.m2 (org.kie:* artifacts installed correctly by L1).
-BOM_DIR="$HOME/.m2/repository/org/kie/kogito/kogito-apps-bom/999-overunity"
-if [ ! -f "$BOM_DIR/kogito-apps-bom-999-overunity.pom" ]; then
-  mkdir -p "$BOM_DIR"
-  python3 -c "
-import pathlib
-pom = '''<?xml version=\"1.0\" encoding=\"UTF-8\"?>
-<project>
-  <modelVersion>4.0.0</modelVersion>
-  <groupId>org.kie.kogito</groupId>
-  <artifactId>kogito-apps-bom</artifactId>
-  <version>999-overunity</version>
-  <packaging>pom</packaging>
-</project>
-'''
-pathlib.Path('$BOM_DIR/kogito-apps-bom-999-overunity.pom').write_text(pom)
-"
-  echo "  Created stub kogito-apps-bom-999-overunity.pom"
-fi
-
 # Install all workspace packages.
 # drools-and-kogito exits early: KOGITO_RUNTIME_version=999-overunity does not end
 # in -local, so install.js fires the skip guard at line 37-44 ("Detected a non-local
