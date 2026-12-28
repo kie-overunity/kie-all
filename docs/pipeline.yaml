@@ -14,6 +14,7 @@ levels:
   depends-on:
   - L1
   timeout: 10
+  stacks: []
   repos:
   - incubator-kie
   build-cmd:
