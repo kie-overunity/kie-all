@@ -222,7 +222,7 @@ even though `drools-bom-10.3.0-SNAPSHOT.pom` IS physically present in `~/.m2/rep
 
 **Why `999-overunity` worked:** Also a release version (no `-SNAPSHOT` suffix) — same reason.
 
-**If you need SNAPSHOT semantics in future:** You must run `mvn install -pl [BOM list] -am` on the L2 runner BEFORE pnpm install to create proper Maven metadata. The `base-modules` feature in overunity.yaml runs this in the warm-cache BUILD phase, but on a cache HIT (most runs) it doesn't execute. So SNAPSHOT versions require the BOM pre-install workaround in `build-kie-tools.sh`.
+**SNAPSHOT versions now work (overunity fix 237407cb):** overunity's merge step now creates `maven-metadata-local.xml` for each `*-SNAPSHOT` directory after `cp -r`. This was added to `build-level.yml` after discovery. If upgrading overunity, SNAPSHOT versions should work without any workaround.
 
 **Upstream adoption note:** If Apache KIE adopted overunity natively, they'd use `999-SNAPSHOT` (their existing convention). This would work for them because they'd run `mvn install` via proper build tooling, not artifact merge via `cp -r`. Our pipeline's `cp -r` merge is the constraint.
 
