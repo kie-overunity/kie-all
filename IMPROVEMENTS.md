@@ -15,7 +15,9 @@ Run [52421298596](https://github.com/kie-overunity/kie-all/actions/runs/52421298
 | L1 | 145 pnpm packages (incubator-kie-tools) — 4 parallel slices | **35m 0s** (wall-clock) |
 | L2 | Quarkus augmentation — all `-deployment` JARs present | **21m 34s** |
 | L3 | Assembly + packaging | **21m 28s** (concurrent with L2) |
-| **Total wall-clock** | L0 + L1 + max(L2, L3) | **~72 min** |
+| L3 | Quarkus augmentation (incubator-kie) | **21m 34s** |
+| L4 | Assembly (incubator-kie, concurrent with L3) | **19m 34s** |
+| **Total wall-clock** | L0 + L1 + L2 + max(L3, L4) | **~74 min** |
 
 **Key milestone**: the drools-and-kogito bridge is fully bypassed. `10.3.0-SNAPSHOT` artifacts flow directly from L0 (Maven compile) → L1 (pnpm), with no version transform, no Maven Central dependency for KIE artifacts, and no bridge package. The pipeline is completely offline for all KIE artifacts after the warm cache is primed.
 
