@@ -35,7 +35,7 @@ levels:
   - - incubator-kie
 - id: L4
   depends-on:
-  - L3
+  - L2
   timeout: 90
   build-cmd:
     incubator-kie: mvn -f incubator-kie/pom.xml -fae -T 1C -DskipTests -DskipITs -Dinvoker.skip=true

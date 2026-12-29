@@ -33,22 +33,6 @@ git -C "$TOOLS_DIR" commit -m "snapshot" || echo "  (nothing to commit)"
 
 DROOLS_DIST="$TOOLS_DIR/packages/drools-and-kogito/dist/1st-party-m2/repository"
 
-# Install BOM/parent POMs before pnpm install.
-# Maven's BOM import resolution (<scope>import</scope>) requires the .pom to be in
-# local repo. The warm-cache extra-warm-commands may fail silently if the submodule
-# isn't checked out at that stage. We also clear .lastUpdated negative cache files so
-# Maven doesn't skip resolution due to a cached "not found" from a previous attempt.
-echo "=== installing KIE BOM POMs ==="
-git -C "$WORKSPACE_ROOT" submodule update --init incubator-kie 2>&1 | tail -3
-find "$HOME/.m2/repository/org/drools" -name "*.lastUpdated" -delete 2>/dev/null || true
-find "$HOME/.m2/repository/org/kie" -name "*.lastUpdated" -delete 2>/dev/null || true
-find "$HOME/.m2/repository/org/jbpm" -name "*.lastUpdated" -delete 2>/dev/null || true
-mvn -f "$WORKSPACE_ROOT/incubator-kie/pom.xml" -am \
-    -DskipTests -DskipITs -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true \
-    -Darchunit.skip=true -ntp -q install \
-    -pl bom/kie-core-bom,bom/drools-bom,bom/kie-efesto-bom,bom/kie-dmn-bom,bom/kie-pmml-bom,kie-parent-drools,kogito-runtimes-parent,kogito-build/kogito-build-parent,kogito-build/kogito-kie-bom,kogito-bom,kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom
-echo "  KIE BOM POMs installed"
-
 # Tell jbang where to find KIE runtime JARs — use ~/.m2 since drools-and-kogito
 # exits early (non-local version) and L1 installs the JARs there via artifact sweep.
 export DROOLS_AND_KOGITO_LOCAL_M2_REPO="$HOME/.m2/repository"
