@@ -13,8 +13,8 @@ echo "=== kie-tools build: starting ==="
 echo "  workspace: $WORKSPACE_ROOT"
 echo "  tools dir: $TOOLS_DIR"
 
-# Install correct pnpm version
-npm install -g pnpm@10.34.4 --foreground-scripts
+# Activate pnpm via Corepack (already enabled by overunity); fall back to npm install
+corepack enable pnpm 2>/dev/null && corepack prepare pnpm@10.34.4 --activate 2>/dev/null || npm install -g pnpm@10.34.4 --foreground-scripts
 echo "  pnpm: $(pnpm --version)"
 
 # Set global git identity — some packages (e.g. kie-sandbox-accelerator-quarkus)
