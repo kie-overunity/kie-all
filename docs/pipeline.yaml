@@ -13,34 +13,20 @@ levels:
 - id: L2
   depends-on:
   - L1
-  timeout: 45
+  timeout: 60
   stacks: []
   repos:
   - incubator-kie-tools
   build-cmd:
     incubator-kie-tools: bash scripts/build-kie-tools.sh
   # No artifact-install targets: drools-and-kogito exits early (non-local version
-  # guard) and never reads dist/1st-party-m2/repository. KIE artifacts from L0
+  # guard) and never reads dist/1st-party-m2/repository. KIE artifacts from L1
   # are installed to ~/.m2 by overunity's standard artifact sweep/install.
   slices: 4
   provider: pnpm
-- id: L3
-  depends-on:
-  - L3
-  timeout: 60
-  level-flags: -T 1C -fae -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true
-    -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true
-    -Dsurefire.redirectTestOutputToFile=true -Dmaven.assembly.skip=true -Dquarkus.container-image.build=false
-  stacks:
-  - - incubator-kie
-- id: L4
-  depends-on:
-  - L3
-  timeout: 90
-  build-cmd:
-    incubator-kie: mvn -f incubator-kie/pom.xml -fae -T 1C -DskipTests -DskipITs -Dinvoker.skip=true
-      -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true
-      -Dsurefire.redirectTestOutputToFile=true -Dquarkus.container-image.build=false
-      install
-  stacks:
-  - - incubator-kie
+  extra-stacks:
+  - repos:
+    - incubator-kie
+    name: incubator-kie-augment-assemble
+    build-cmd:
+      incubator-kie: bash scripts/build-kie-augment-assemble.sh
