@@ -19,15 +19,9 @@ levels:
   - incubator-kie-tools
   build-cmd:
     incubator-kie-tools: bash scripts/build-kie-tools.sh
-  artifact-install:
-  - filter: org/kie
-    target: incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository
-  - filter: org/drools
-    target: incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository
-  - filter: org/jbpm
-    target: incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository
-  - filter: org/optaplanner
-    target: incubator-kie-tools/packages/drools-and-kogito/dist/1st-party-m2/repository
+  # No artifact-install targets: drools-and-kogito exits early (non-local version
+  # guard) and never reads dist/1st-party-m2/repository. KIE artifacts from L0
+  # are installed to ~/.m2 by overunity's standard artifact sweep/install.
   slices: 4
   provider: pnpm
 - id: L2
