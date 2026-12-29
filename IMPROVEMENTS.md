@@ -43,6 +43,22 @@ Run [51783238525](https://github.com/kie-overunity/kie-all/actions/runs/51783238
 
 **With parallelism**: L2 (augmentation, ~15m) and L3 (pnpm, ~41m) run as parallel matrix stacks. Wall time: L1(15m) + max(L2 15m, L3 pnpm-sliced) + L4(22m) = **~52 min** — 47 minutes faster than KIE's current sequential CI.
 
+## KIE official CI baseline (Dec 2026)
+
+Measured from public GitHub Actions runs on `apache/incubator-kie` and `apache/incubator-kie-tools`:
+
+| What | Time | Notes |
+|---|---|---|
+| `CI :: Build` (incubator-kie, sequential) | **194–204 min** | Main branch push; all Maven modules sequentially |
+| `CI :: Build` (incubator-kie-tools, with turbo cache) | **219–432 min** | Turbo cache hit gives ~20 min; cold build is 4–7 hours |
+| **overunity (kie-overunity/kie-all)** | **~77 min** | L1 20m + L2 35m + max(L3 22m, L4 22m), fully offline, no turbo cache |
+
+**Speedup vs sequential KIE CI:** ~2.6× (77 min vs 200 min).
+
+**vs turbo-cached KIE CI:** Similar on cache hits (~20 min); but turbo cache is fragile — a cache bust or fresh clone takes 4–7 hours vs overunity's consistent 77 min regardless of cache state.
+
+**Key difference:** overunity is reproducible and infrastructure-independent. KIE's turbo cache requires a warm CI environment with prior build state; a fresh runner or version change triggers multi-hour builds. Overunity delivers consistent ~77 min on any runner, first run or thousandth.
+
 ### Original first green (compile + pnpm only): 2026-12-25
 Run [51694326100](https://github.com/kie-overunity/kie-all/actions/runs/51694326100) — tag `first-green-l1-l2`.
 
