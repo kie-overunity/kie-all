@@ -989,3 +989,26 @@ All of these are committed to `mdproctor/overunity` main and immediately availab
 - `aa88352b` leaf-level graph in `provider_module_graph` (correct approach)
 - `6d962e73` parent chain walking WITHOUT dependencyManagement (final correct fix)
 
+
+## Speed improvements — 2026-12-29 (targeting <70 min from 74)
+
+### L4 -T 1C (saves 5-7 min)
+L4's `build-cmd` previously had no `-T` flag — running Maven assembly sequentially. Added `-T 1C`. All Quarkus deployment JARs from L3 are in `~/.m2`, so parallelism is safe. Expected to reduce L4 from ~20 min to ~13 min, lowering the L3+L4 concurrent ceiling.
+
+### extra-warm-commands submodule init (saves 4-5 min on L1)
+`extra-warm-commands` runs `mvn -f incubator-kie/pom.xml -am -pl [BOMs]` but the `incubator-kie` submodule wasn't initialized at that stage — the command silently failed. L1's parallel `-T 1C` then hit the BOM initialization race and self-healed, adding ~4-5 min per run.
+
+Fix: prefixed with `git submodule update --init incubator-kie 2>&1 | tail -1 &&`.
+
+**How we discovered this:** `build-kie-tools.sh` on the L2 runner had an explicit submodule init before the BOM mvn install. The warm-cache job (`extra-warm-commands`) didn't, so the BOM install silently skipped there.
+
+**Automated prevention:** overunity's `check-pipeline-consistency.py` now warns (check #10) if `extra-warm-commands` runs `mvn -f submodule/pom.xml` without a preceding submodule init.
+
+### pnpm via Corepack (saves ~30-60s × 4 L2 runners)
+`npm install -g pnpm@10.34.4` runs on every L2 runner even though Corepack is enabled. Replaced with `corepack enable pnpm && corepack prepare pnpm@10.34.4 --activate`.
+
+### overunity lint rules added
+`check-pipeline-consistency.py` now catches:
+- Maven `build-cmd` without `-T` flag (sequential = slow)
+- `extra-warm-commands` with mvn on a submodule path without `git submodule update --init`
+- `base-modules` paths without repo prefix in multi-repo setup
