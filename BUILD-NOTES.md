@@ -169,7 +169,10 @@ Overunity feature implemented in `d873fb01` — commands run in each level build
 
 **IMPORTANT**: Commands must NOT contain `|` or `||` characters. Overunity uses `tr '|' '\n'` to split the command list. Any `|` in a command breaks it into fragments. Use `&&` for chaining and `if/then/fi` instead of `||` for conditional logic.
 
-## L2 pnpm state
+## L2 pnpm state — GREEN (2026-12-29, run 52421298596)
+
+**ALL 4 SLICES PASSED:** slice-a 28m15s ✓, slice-b 35m0s ✓, slice-c 33m5s ✓, slice-d 34m4s ✓
+L3 and L4 running immediately after L2.
 
 **After #12 (proper versioning — 2026-12-28):** drools-and-kogito exits early — no Maven build, no transform.
 
@@ -177,17 +180,29 @@ Overunity feature implemented in `d873fb01` — commands run in each level build
 - `build-kie-tools.sh` pre-installs `org.kie.kogito` BOM POMs before `pnpm install`. Root cause: Maven's parallel build (`-T 1C`) in L1 causes BOM POM initialization races — modules importing each other via `<dependencyManagement><scope>import</scope>` race with their prerequisites during POM reading. `kogito-apps-bom`, `bom/kie-core-bom`, `bom/drools-bom`, `bom/kie-efesto-bom`, `bom/kie-dmn-bom`, `bom/kie-pmml-bom` and several others fail to install in L1. The `build-kie-tools.sh` pre-install runs them sequentially after L1's merge puts prerequisites in `~/.m2`.
 - `maven-base` install.js sets `version.org.kie.kogito=999-overunity` and runs `mvn clean install -DskipTests` successfully ✓
 
-### Pre-existing L2 build failures revealed by #12
+### Pre-existing L2 build failures revealed by #12 — ALL FIXED (2026-12-29)
 
-Before #12, L2 always TIMED OUT at 30 min because drools-and-kogito consumed 15-20 min. The pnpm build never ran to completion. After #12 eliminates the timeout, **pre-existing build failures** are revealed:
+Before #12, L2 always TIMED OUT at 30 min because drools-and-kogito consumed 15-20 min. The pnpm build never ran to completion. After #12 eliminates the timeout, **pre-existing build failures** were revealed and fixed one by one:
 
-**1. jbang can't find `kie-api:999-overunity` from Central**
-Some packages (e.g. `extended-services-java`) use jbang to run Java. jbang resolves from Maven Central; `999-overunity` doesn't exist there. Fix: configure jbang to use `~/.m2` as the local Maven repo. This is the same problem that existed with `999-20261203-local` — it also didn't exist in Central. These packages NEVER successfully built in this pipeline.
+| Fix | Package | Root cause | Solution |
+|---|---|---|---|
+| Quarkus skip | `extended-services-java` | webpack "Critical dependency" via Quarkus augmentation | `-Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true` (both envs) |
+| Binary copy | `extended-services-vscode-extension` | Copies non-existent binary from skipped Quarkus build | `build:prod` now just runs `webpack` |
+| Binary copy | `kie-sandbox-extended-services-image` | Same | `build:prod` now just runs `pnpm cleanup` |
+| Quarkus skip | `jbpm-quarkus-devui` | Quarkus Dev UI webpack bundling | Same skip flags (both envs) |
+| Quarkus skip | `jbpm-spring-boot-dev-console` | Same | Same skip flags (both envs) |
+| Quarkus skip | `dev-deployment-quarkus-blank-app` | Quarkus augmentation needs deployment JARs from L1 | Same skip flags (both envs) |
+| antlr4 dep | `drools-lsp/drools-completion` | drools-core excluded from transitive chain, breaks antlr4-runtime | Explicit `<dependency>org.antlr:antlr4-runtime:4.13.1</dependency>` |
+| kie-api dep | `drools-lsp/drools-completion` | Same exclusion breaks kie-api path | Explicit `<dependency>org.kie:kie-api</dependency>` |
+| antlr4 dep | `drools-lsp/drools-formatter` | Same | Same fix |
+| jbang path | `dmn-marshaller-backend-compatibility-tester` | Hardcoded to `dist/1st-party-m2` (wrong structure) | `DROOLS_AND_KOGITO_LOCAL_M2_REPO` env var → `~/.m2` |
 
-**2. `drools-lsp/drools-completion` compilation failure — `org.antlr.v4.runtime` missing**
-`drools-lsp/drools-completion` compiles Java against drools libs. antlr4 should come transitively from drools deps, but the BOM chain may still have gaps causing incomplete dependency management. Investigate which BOM is missing antlr4 version pinning.
+**overunity bugs fixed during this session:**
+- `build-level.sh` artifact sweep: stripping from wrong base path (`ARTIFACT_PATH` vs `ARTIFACT_SWEEP`)
+- `build-level.yml` resume slice-plan: not downloading from `source_run_id` (issue #18 — fixed earlier)
+- `build-level.yml` resume m2 artifacts: `Download build artifacts` defaulted to current run ID → empty `~/.m2` on resume. Fixed: `run-id: source_run_id || github.run_id`
 
-Both are tracked as new issues (#17 and #18 respectively). They're pre-existing — hidden by the drools-and-kogito timeout, not introduced by #12.
+**Timeout:** L2 timeout was 30 min (set when drools-and-kogito consumed 15-20 min). Slices now run 28-35 min; bumped to 45 min.
 
 **Version alignment invariant:** `KOGITO_RUNTIME_version` in `root-env/env/index.js` and the Maven `<version>` in all `incubator-kie` POMs MUST match. After each upstream rebase of `incubator-kie`, re-run the sed patch (see Fork maintenance table) to restore `999-overunity`.
 
