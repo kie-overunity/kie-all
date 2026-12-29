@@ -5,14 +5,28 @@ and future directions. For discussion with the KIE community.
 
 ## Working demonstration
 
-### Latest: Maven compile proven green — 2026-12-26
-Run [51896415681](https://github.com/kie-overunity/kie-all/actions/runs/51896415681) — **15 min 2 sec**, exit 0 with `-fae`.
+### Latest: Full pnpm build proven green — 2026-12-29
+
+Run [52421298596](https://github.com/kie-overunity/kie-all/actions/runs/52421298596) — **all 4 levels green**.
 
 | Level | What | Time |
 |---|---|---|
-| L1 | 656 leaf Maven modules — `-am -T 1C`, all Quarkus + test skips | **15 min 2 sec** |
+| L0 | 656 KIE Maven modules — `-T 1C`, all Quarkus + test skips | **14m 35s** |
+| L1 | 145 pnpm packages (incubator-kie-tools) — 4 parallel slices | **35m 0s** (wall-clock) |
+| L2 | Quarkus augmentation — all `-deployment` JARs present | **21m 34s** |
+| L3 | Assembly + packaging | **21m 28s** (concurrent with L2) |
+| **Total wall-clock** | L0 + L1 + max(L2, L3) | **~72 min** |
 
-**Warm cache hit** (302M, 34s restore) — zero network downloads during L1. Full pipeline (augment + pnpm + assembly) build in progress.
+**Key milestone**: the drools-and-kogito bridge is fully bypassed. `10.3.0-SNAPSHOT` artifacts flow directly from L0 (Maven compile) → L1 (pnpm), with no version transform, no Maven Central dependency for KIE artifacts, and no bridge package. The pipeline is completely offline for all KIE artifacts after the warm cache is primed.
+
+**Version**: `10.3.0-SNAPSHOT` — the real next development version after the 10.2.0 release. No `999-SNAPSHOT` hacks. Maven is configured offline (`updatePolicy=never`) so SNAPSHOT resolution never touches Central.
+
+### Maven compile proven green — 2026-12-26
+Run [51896415681](https://github.com/kie-overunity/kie-all/actions/runs/51896415681) — **15 min 2 sec**, exit 0.
+
+| Level | What | Time |
+|---|---|---|
+| L0 | 656 leaf Maven modules — `-am -T 1C`, all Quarkus + test skips | **15 min 2 sec** |
 
 ### First full 4-level build: 2026-12-25
 Run [51783238525](https://github.com/kie-overunity/kie-all/actions/runs/51783238525) on `kie-overunity/kie-all`.
@@ -52,9 +66,9 @@ invent solutions for problems the pipeline model solves by design.
 | `kie-tools--bootstrap` custom CLI | Per-package setup that `pnpm install` can't do | Pipeline level ordering + artifact-install |
 | bun partition scripts + `repo/graph.json` | Affected-package detection for partial builds | overunity build-only-what-changed (future) |
 | `run-script-os` Maven-from-npm wrappers | Calling Maven from inside pnpm lifecycle | Separate Maven level (L1) with proper artifact passing |
-| `drools-and-kogito` bridge package | Wrapping Maven artifacts as npm for the UI | Pipeline L1→L2 artifact-install passes JARs directly |
-| `999-SNAPSHOT` / `999-20261203-local` version hacks | Avoid version conflicts when mixing local and released artifacts | Pipeline guarantees correct artifacts; real versions work |
-| Cross-system version renaming | drools-and-kogito transforms `999-SNAPSHOT` → `999-local` | Not needed when pipeline controls artifact provenance |
+| `drools-and-kogito` bridge package | Wrapping Maven artifacts as npm for the UI | **Gone** — `10.3.0-SNAPSHOT` triggers the skip guard; bridge exits immediately. L0→L1 artifact-install passes JARs directly. |
+| `999-SNAPSHOT` / `999-20261203-local` version hacks | Avoid version conflicts when mixing local and released artifacts | **Gone** — `10.3.0-SNAPSHOT` (real version) + offline Maven settings. Pipeline guarantees correct artifacts. |
+| Cross-system version renaming | drools-and-kogito transforms `999-SNAPSHOT` → `999-local` | **Gone** — not needed when bridge is bypassed. |
 | 500+ line `ci_build.yml` with bun/turbo dance | Custom CI orchestration built on top of GitHub Actions | Two files: `overunity.yaml` + `pipeline.yaml` |
 | `DROOLS_AND_KOGITO__skip` env var logic | Cache management for the bridge package | Not needed without the bridge |
 
@@ -198,10 +212,13 @@ as reconciled desired state** — a genuinely different category from any existi
 ## Notes on current implementation
 
 - **Forks**: `kie-overunity/incubator-kie` and `kie-overunity/incubator-kie-tools`
-- **Pipeline**: L1 (Maven, 656 leaf modules, `-am -T 1C`) → L3 (Quarkus augment) ∥ L4 (pnpm 4 slices) → L5 (assembly)
-- **L1 flags**: `-am -T 1C -fae -DskipTests -DskipITs -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true -Dinvoker.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dmaven.assembly.skip=true`
-- **Why -am**: required to install parent aggregator POMs (999-SNAPSHOT, not in warm cache). Leaf-only `-pl` without `-am` causes compilation failures.
-- **pnpm slicing**: L4 uses overunity's npm/pnpm provider — `provider_discover_modules` reads `pnpm-workspace.yaml`, `provider_module_graph` walks `workspace:*` deps, `provider_slice_flags` generates `--filter` flags. 72 base packages + 4 independent slices of ~18 packages each.
+- **Version**: `10.3.0-SNAPSHOT` — real next dev version after 10.2.0 release. Maven offline (`updatePolicy=never`).
+- **Pipeline**: L0 (Maven, 656 modules, ~15 min) → L1 (pnpm, 4 slices, ~35 min) → L2 (Quarkus augment, ~22 min) ∥ L3 (Assembly, ~22 min)
+- **BOM pre-pass**: `base-modules` in `overunity.yaml` builds 12 KIE BOM/parent POMs sequentially in the warm-cache job before L0's parallel fan-out — eliminates Maven POM initialization race.
+- **L0 flags**: `-am -T 1C -DskipTests -DskipITs -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true -Dinvoker.skip=true -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dmaven.assembly.skip=true`
+- **Why -am**: required to install parent aggregator POMs. Leaf-only `-pl` without `-am` causes compilation failures.
+- **pnpm slicing**: L1 uses overunity's npm/pnpm provider — `provider_discover_modules` reads `pnpm-workspace.yaml`, `provider_module_graph` walks `workspace:*` deps, `provider_slice_flags` generates `--filter` flags. 4 parallel slices of ~36 packages each.
+- **drools-and-kogito bridge**: bypassed — `10.3.0-SNAPSHOT` (non-local version) triggers `install.js` skip guard. KIE artifacts flow L0→L1 via overunity artifact-install directly into `~/.m2`.
 - **L4 build cmd**: `scripts/build-kie-tools.sh` as build-cmd override
 - **artifact-install**: seeds 1822 KIE JARs into drools-and-kogito dist before pnpm install; drools-and-kogito transforms 999-SNAPSHOT → 999-local for maven-base compatibility
 - **Fork patches in incubator-kie**: `optaplanner-build-parent/pom.xml` and `kogito-build-no-bom-parent/pom.xml` (move plugin deps to format-check profile, PRs #7408 submitted); `kie-parent/pom.xml` (run-enforcer profile uses build/plugins not pluginManagement)
