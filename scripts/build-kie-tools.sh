@@ -46,6 +46,11 @@ export KIE_TOOLS_BUILD__quarkusBuild=false
 # drools-and-kogito exits early: KOGITO_RUNTIME_version=10.3.0-SNAPSHOT does not end
 # in -local, so install.js fires the skip guard ("Detected a non-local version... Done.").
 # No clone, no Maven build, no version transform. KIE artifacts come from L1 via ~/.m2.
+echo "=== DIAGNOSTIC: ~/.m2 drools-bom state before pnpm ==="
+ls -la "$HOME/.m2/repository/org/drools/drools-bom/" 2>/dev/null || echo "  drools-bom dir ABSENT"
+ls -la "$HOME/.m2/repository/org/drools/drools-bom/10.3.0/" 2>/dev/null || echo "  drools-bom/10.3.0 dir ABSENT"
+echo "  settings.xml: $([ -f $HOME/.m2/settings.xml ] && echo EXISTS || echo ABSENT)"
+echo "======"
 echo "=== pnpm install ==="
 cd "$TOOLS_DIR"
 pnpm install
