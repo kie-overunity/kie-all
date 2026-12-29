@@ -1,5 +1,17 @@
 levels:
+- id: L0
+  timeout: 10
+  stacks:
+  - repos:
+    - incubator-kie
+    name: kie-bom
+    extra-args: -pl bom/kie-core-bom,bom/drools-bom,bom/kie-efesto-bom,bom/kie-dmn-bom,bom/kie-pmml-bom,kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom -am
+  level-flags: -DskipTests -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true
+    -Darchunit.skip=true -Dsurefire.redirectTestOutputToFile=true -Dquarkus.build.skip=true
+    -Dquarkus.generate-code.skip=true -Dquarkus.container-image.build=false -Dmaven.assembly.skip=true
 - id: L1
+  depends-on:
+  - L0
   timeout: 60
   stacks:
   - repos:
