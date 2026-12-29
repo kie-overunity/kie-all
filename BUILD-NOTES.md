@@ -206,6 +206,24 @@ Before #12, L2 always TIMED OUT at 30 min because drools-and-kogito consumed 15-
 
 **Version alignment invariant:** `KOGITO_RUNTIME_version` in `root-env/env/index.js` and the Maven `<version>` in all `incubator-kie` POMs MUST match. After each upstream rebase of `incubator-kie`, re-run the sed patch (see Fork maintenance table) to restore `999-overunity`.
 
+## Pipeline level numbering — why Maven must be L1 not L0
+
+**Key constraint:** `reactor.yml` maps level jobs to pipeline matrices as:
+- level1 job → `matrices.l1` (SECOND pipeline level)
+- level2 job → `matrices.l2` (THIRD pipeline level)
+- etc.
+
+`matrices.l0` (the FIRST pipeline level) is consumed by the **Prepare + base build** warm-cache job. That job only runs `provider_install_base` (base-modules BOM POMs, ~20 seconds). It does NOT run a full Maven compile.
+
+**Therefore:** Any level requiring a full 15-20 min Maven compile MUST be the SECOND pipeline level (ID: L1 in pipeline.yaml) so reactor.yml's level1 job runs it. If you rename it to L0, the Maven compile silently becomes the base-modules step (~20s), Maven artifacts never reach `~/.m2`, and all downstream pnpm/Maven builds fail with "artifact absent" errors.
+
+**Current structure:**
+- Warm-cache job: base-modules BOM POM pre-install (12 POMs, ~20s)
+- L1 (level1 job): Maven 656 modules compile (~15-22 min)
+- L2 (level2 job): pnpm 4 slices (~35 min)
+- L3 (level3 job): Quarkus augmentation (~22 min)
+- L4 (level4 job): Assembly (~22 min)
+
 ## KIE artifact version — why release (not SNAPSHOT)
 
 **Current version: `10.3.0`** (plain release, not SNAPSHOT). Do NOT change to `10.3.0-SNAPSHOT` or any `-SNAPSHOT` suffix.
