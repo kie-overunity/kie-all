@@ -39,6 +39,7 @@ DROOLS_DIST="$TOOLS_DIR/packages/drools-and-kogito/dist/1st-party-m2/repository"
 # isn't checked out at that stage. We also clear .lastUpdated negative cache files so
 # Maven doesn't skip resolution due to a cached "not found" from a previous attempt.
 echo "=== installing KIE BOM POMs ==="
+git -C "$WORKSPACE_ROOT" submodule update --init incubator-kie 2>&1 | tail -3
 find "$HOME/.m2/repository/org/drools" -name "*.lastUpdated" -delete 2>/dev/null || true
 find "$HOME/.m2/repository/org/kie" -name "*.lastUpdated" -delete 2>/dev/null || true
 find "$HOME/.m2/repository/org/jbpm" -name "*.lastUpdated" -delete 2>/dev/null || true
