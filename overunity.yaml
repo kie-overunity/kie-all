@@ -16,6 +16,31 @@ build:
   # L2 Quarkus augmentation of large modules (e.g. kogito-addons-quarkus-data-index-jpa)
   # OOMs at the default JVM heap (~1.75GB on 7GB runners) during jar plugin execution.
   # 5g leaves ~2GB for the OS and other processes on the ubuntu-latest runner.
+  # BOM/parent POMs built sequentially in warm-cache job before any parallel level.
+  # Maven -T 1C has a BOM initialization race: modules importing each other via
+  # <dependencyManagement><scope>import</scope> race during POM reading. Building
+  # parent/BOM POMs here (sequential, in warm-cache) seeds ~/.m2 so L1's parallel
+  # build finds all BOM imports already installed — no race, no self-heal retry.
+  # See: https://github.com/mdproctor/overunity/issues/157
+  base-modules:
+    - incubator-kie/bom/kie-core-bom
+    - incubator-kie/bom/drools-bom
+    - incubator-kie/bom/kie-efesto-bom
+    - incubator-kie/bom/kie-dmn-bom
+    - incubator-kie/bom/kie-pmml-bom
+    - incubator-kie/kie-parent-drools
+    - incubator-kie/kogito-runtimes-parent
+    - incubator-kie/kogito-build/kogito-build-parent
+    - incubator-kie/kogito-build/kogito-kie-bom
+    - incubator-kie/kogito-bom
+    - incubator-kie/kogito-quarkus/bom
+    - incubator-kie/kogito-apps-bom
+    - incubator-kie/kogito-apps-build-parent
+    - incubator-kie/kogito-apps-parent
+    - incubator-kie/kogito-springboot/bom
+    - incubator-kie/kogito-apps-quarkus/kogito-apps-quarkus-bom
+    - incubator-kie/kogito-apps-springboot/kogito-apps-springboot-bom
+
   pre-build-commands:
     - "echo 'MAVEN_OPTS=-Xmx5g -XX:+UseG1GC' >> $GITHUB_ENV"
 
