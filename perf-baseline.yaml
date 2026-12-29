@@ -4,19 +4,20 @@
 # a new baseline — git history is the audit trail.
 #
 # Level IDs match the pipeline.yaml level IDs.
-# L0 is the Maven compile level, handled by the warm-cache base-modules step.
+# L1 is the Maven compile level (explicit pipeline level job, ~15-22 min).
+# base-modules in overunity.yaml handles BOM POM pre-install in warm-cache (not a level).
 
-L1:
+L2:
   accepted: 40
   accepted-at: 2026-12-29
   justification: "145 pnpm packages, 4 parallel slices — observed 28-35 min"
 
-L2:
+L3:
   accepted: 30
   accepted-at: 2026-12-29
   justification: "Quarkus augmentation, incubator-kie — observed ~22 min"
 
-L3:
+L4:
   accepted: 30
   accepted-at: 2026-12-29
   justification: "Assembly + packaging, incubator-kie — observed ~22 min"
