@@ -206,6 +206,26 @@ Before #12, L2 always TIMED OUT at 30 min because drools-and-kogito consumed 15-
 
 **Version alignment invariant:** `KOGITO_RUNTIME_version` in `root-env/env/index.js` and the Maven `<version>` in all `incubator-kie` POMs MUST match. After each upstream rebase of `incubator-kie`, re-run the sed patch (see Fork maintenance table) to restore `999-overunity`.
 
+## KIE artifact version — why release (not SNAPSHOT)
+
+**Current version: `10.3.0`** (plain release, not SNAPSHOT). Do NOT change to `10.3.0-SNAPSHOT` or any `-SNAPSHOT` suffix.
+
+**Root cause discovered 2026-12-29:** Maven SNAPSHOT resolution requires `maven-metadata-local.xml` in the versioned artifact directory. This file is created by `mvn install` but NOT by `cp -r` (which is how overunity's artifact merge step copies L1 artifacts into L2's `~/.m2`). Without `maven-metadata-local.xml`, Maven's BOM import resolution (`<scope>import</scope>` in `<dependencyManagement>`) fails with:
+
+```
+Non-resolvable import POM: org.drools:drools-bom:pom:10.3.0-SNAPSHOT (absent)
+```
+
+even though `drools-bom-10.3.0-SNAPSHOT.pom` IS physically present in `~/.m2/repository/org/drools/drools-bom/10.3.0-SNAPSHOT/`.
+
+**Why release versions work:** Maven finds `org/drools/drools-bom/10.3.0/drools-bom-10.3.0.pom` by exact path without needing `maven-metadata-local.xml`. No SNAPSHOT semantics, no metadata check.
+
+**Why `999-overunity` worked:** Also a release version (no `-SNAPSHOT` suffix) — same reason.
+
+**If you need SNAPSHOT semantics in future:** You must run `mvn install -pl [BOM list] -am` on the L2 runner BEFORE pnpm install to create proper Maven metadata. The `base-modules` feature in overunity.yaml runs this in the warm-cache BUILD phase, but on a cache HIT (most runs) it doesn't execute. So SNAPSHOT versions require the BOM pre-install workaround in `build-kie-tools.sh`.
+
+**Upstream adoption note:** If Apache KIE adopted overunity natively, they'd use `999-SNAPSHOT` (their existing convention). This would work for them because they'd run `mvn install` via proper build tooling, not artifact merge via `cp -r`. Our pipeline's `cp -r` merge is the constraint.
+
 ### Why 999-overunity (fork workaround) vs upstream path
 
 `999-overunity` is a fork-specific workaround. The only requirement is that the version does not end in `-local` (so the skip guard fires) and does not exist in any public Maven repo (so resolution falls through to `~/.m2`).
