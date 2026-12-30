@@ -24,8 +24,10 @@ levels:
   slices: 4
   provider: pnpm
   slice-pins:
-    packages/dmn-editor-standalone: a   # 6m27s — was heaviest in slice-b
-    packages/bpmn-editor-standalone: d  # 4m03s — was second heaviest in slice-b
+    packages/dmn-editor-standalone: a   # 5m38s — leaf, correctly isolated in slice-a
+    packages/kie-sandbox-helm-chart: c  # 5m48s — was bottleneck in slice-a, slice-c is lighter
+    # bpmn-editor-standalone removed: it leaks into slice-a transitively (dependency of
+    # something in slice-a), so pinning to slice-d only adds a redundant build there.
   extra-stacks:
   - repos:
     - incubator-kie
