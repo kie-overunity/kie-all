@@ -37,8 +37,10 @@ levels:
       incubator-kie: bash scripts/build-kie-augment-assemble.sh
 - id: L3
   mode: test
-  depends-on:
-  - L2
+  # depends-on-runners at the level: each test slice becomes a runner-slot
+  # depending on augment+assemble. Slices start at ~17m (not ~27m after pnpm).
+  depends-on-runners:
+  - incubator-kie-augment-assemble
   timeout: 60
   repos:
   - incubator-kie
