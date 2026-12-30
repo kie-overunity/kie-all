@@ -31,5 +31,6 @@ levels:
   - repos:
     - incubator-kie
     name: incubator-kie-augment-assemble
+    provider: maven
     build-cmd:
       incubator-kie: bash scripts/build-kie-augment-assemble.sh
