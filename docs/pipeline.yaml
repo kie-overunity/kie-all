@@ -1,5 +1,18 @@
 levels:
+- id: L1
+  timeout: 15
+  stacks:
+  - repos:
+    - incubator-kie
+    name: kogito-apps-bom
+    extra-args: -pl kogito-apps-bom -am
+  level-flags: -T 1C -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true
+    -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true
+    -Dsurefire.redirectTestOutputToFile=true -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true
+    -Dquarkus.container-image.build=false -Dmaven.assembly.skip=true
 - id: L2
+  depends-on:
+  - L1
   timeout: 60
   stacks: []
   repos:
