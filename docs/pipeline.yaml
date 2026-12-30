@@ -24,6 +24,9 @@ levels:
   # are installed to ~/.m2 by overunity's standard artifact sweep/install.
   slices: 4
   provider: pnpm
+  slice-pins:
+    packages/dmn-editor-standalone: a   # 6m27s — was heaviest in slice-b
+    packages/bpmn-editor-standalone: d  # 4m03s — was second heaviest in slice-b
   extra-stacks:
   - repos:
     - incubator-kie
