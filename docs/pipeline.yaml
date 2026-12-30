@@ -35,3 +35,26 @@ levels:
     provider: maven
     build-cmd:
       incubator-kie: bash scripts/build-kie-augment-assemble.sh
+- id: L3
+  mode: test
+  depends-on:
+  - L2
+  timeout: 60
+  repos:
+  - incubator-kie
+  slices: 4
+  provider: maven
+  # -fae is built into provider_test_cmd; skip integration tests and slow
+  # static-analysis tools — this level is unit tests only.
+  level-flags: -DskipITs=true -Dsurefire.redirectTestOutputToFile=true -Dcheckstyle.skip=true
+    -Dformatter.skip=true -Darchunit.skip=true -Denforcer.skip=true
+    -Dinvoker.skip=true -Darchetype.test.skip=true
+- id: L4
+  mode: test
+  depends-on:
+  - L2
+  timeout: 60
+  repos:
+  - incubator-kie-tools
+  slices: 4
+  provider: pnpm
