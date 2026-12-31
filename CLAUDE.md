@@ -16,13 +16,13 @@ KIE pipeline demo — overunity orchestrating incubator-kie + incubator-kie-tool
 
 | Level | What | Measured |
 |-------|------|---------|
-| L1 | 656 Maven modules, single runner, `-T 1C` | 25-27m |
-| L2 augment+assemble | Quarkus augmentation + assembly (runner-slot) | 17-25m |
-| L2 pnpm slices (4 or 6) | pnpm build, **bottleneck 32-33m** | 32-33m |
-| L3 Java tests | 4 runner-slot test slices, depends-on augment | verified working (see below) |
+| L1 | 656 Maven modules, single runner, `-T 1C` | 19-27m |
+| L2 augment+assemble | Quarkus augmentation, **scoped to 60 modules** | ~10m (projected, was 22m at full reactor) |
+| L2 pnpm slices (6) | pnpm build, **working slicing** | 14-18m |
+| L3 Java tests | 4 runner-slot test slices, depends-on augment | verified working |
 | L4 pnpm tests | 4 test slices, `--if-present` | runs, hits perf-baseline check |
 
-**Compile-only wall-clock: L1 (27m) + L2 bottleneck (33m) = ~60m.** Not yet under 50m.
+**Compile-only wall-clock (projected): L1 (25m) + L2 (18m) + Finalize (4m) = ~47m.**
 
 ---
 
@@ -30,9 +30,9 @@ KIE pipeline demo — overunity orchestrating incubator-kie + incubator-kie-tool
 
 ```
 build_mode=compile (default CI — fast feedback):
-  L1: mvn install -T 1C, 656 modules (~27m)
-    └─ L2 pnpm slices a-f (~33m bottleneck, runs in parallel with augment)
-       L2 augment+assemble runner-slot (~17-25m, starts with L1)
+  L1: mvn install -T 1C, 656 modules (~25m)
+    └─ L2 pnpm slices a-f (14-18m, runs in parallel with augment)
+       L2 augment+assemble (~10m, scoped to 60 Quarkus modules)
 
 build_mode=full (PRs/nightly — includes tests):
   L1 → L2 (same as compile)
@@ -50,31 +50,34 @@ Trigger full build: `gh workflow run CI --repo kie-overunity/kie-all -f build_mo
 
 ## What Works
 
-**L2 pnpm slices** run at meaningful duration (32-33m), not 1-2m. All these fixes are on overunity main:
-- `generate-slices.py` runs once without `--level` — single pass, all levels in one JSON
-- `build-level.sh` exports `OVERUNITY_BUILD_MODE=compile` for build levels, `test` for test levels
-- `module_graph.py` detects bare-version workspace deps (`"0.0.0"`) + `workspace:*`
-- 72 base modules correctly promoted to run on all slices (was 0 before)
+**L2 pnpm slices** — working slicing (14-18m per slice, was 33m when broken). Key fixes:
+- overunity #172: `$BUILD_EXTRA` passed to custom build-cmd (filter flags were silently dropped)
+- `build-kie-tools.sh` uses `OVERUNITY_SLICE_MODE` env var (not `$*` parsing)
+- `slice-excludes: ["@kie-tools-core/envelope-bus"]` in pipeline.yaml — overunity applies exclusion automatically
+- 71 base modules correctly promoted to run on all slices (envelope-bus excluded via slice-excludes)
+- pnpm slices skip m2 artifact upload (overunity #176 — they don't produce Maven artifacts)
 
-**L3 Java test slices** — `test_only` bug fixed on overunity main (2026-12-31). Previously, runner-slot jobs always received `build_mode=full` even for `mode: test` levels, causing compilation failures. Now runner-slots read `slot.test_only` and pass `build_mode=test` correctly. Needs verification in next full build.
+**L2 augment-assemble** — scoped to ~60 modules with `quarkus-maven-plugin` via `-pl`. L1 already compiled all 656 modules; augment only re-builds the ones needing Quarkus augmentation.
+
+**L3 Java test slices** — `test_only` bug fixed on overunity main (2026-12-31). Runner-slots correctly receive `build_mode=test`.
 
 **depends-on-runners** — L3 slices start at ~17m (after augment+assemble), not ~33m (after all pnpm slices). The 10-15m early start is working.
 
+**Finalize** — `snapshot-artifact: false` in overunity.yaml skips the duplicate 4.7GB upload (~5m saved). Warm cache still saves normally.
+
 ---
 
-## Why the Bottleneck Hasn't Moved
+## Performance History
 
-**Maven L1 cannot be sharded** — incubator-kie's 656 modules form one giant connected component. The DAG has too many transitive dependencies to split across runners. L1 is a fixed 25-27m floor.
+**Previous bottleneck (before 2026-12-31 fixes):** 33m — caused by broken pnpm slicing. All 6 slices built all 145 packages identically. The 23-33m variance was runner speed noise, not workload differences. Root cause: `build-level.sh` custom build-cmd path dropped `$BUILD_EXTRA` (overunity #172).
 
-**pnpm slices: base modules dominate per-slice time.** 72 packages run on EVERY slice (the "base" set — packages with >2 dependents). These dominate each slice's runtime. Adding more slices (4→6) redistributes the remaining packages but doesn't reduce the base overhead. The 32-33m bottleneck survived the change from 4 to 6 slices.
+**Current state:** pnpm slicing works correctly (14-18m). Augment-assemble scoped to 60 Quarkus modules (was 22m at full reactor). Finalize snapshot artifact upload disabled (5m saved).
 
-**What would actually help:**
-1. **Timing-data-driven slice balancing** — `generate-slices.py --timing-json` already supports this. Wire it to dashboard data after a few full builds. First nightly run seeds the data; subsequent runs improve balance.
-2. **Reduce the base set** — some of the 72 base modules may be over-classified (threshold: >2 dependents). Trimming to >5 dependents would reduce per-slice floor.
+**Maven L1 cannot be sharded** — incubator-kie's 656 modules form one giant connected component. L1 is a fixed 19-27m floor.
 
-**What won't help:**
-- More pnpm slices without timing data — same bottleneck, different slice label
-- Maven L1 sharding — the dependency graph won't allow it
+**Future optimization levers:**
+1. **Timing-data-driven slice balancing** — `generate-slices.py --timing-json` already supports this. Per-package timing data was extracted during debugging and can seed the balancer.
+2. **Per-slice base closure** — analysis showed slices need 37-68 of the 72 base modules, not all 72. Implementing per-slice base filtering could save 2-5m off the pnpm bottleneck.
 
 ---
 
