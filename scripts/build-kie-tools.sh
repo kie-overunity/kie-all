@@ -77,7 +77,7 @@ if echo "$*" | grep -q -- "--filter"; then
   KIE_TOOLS_BUILD__runTests=false \
   KIE_TOOLS_BUILD__buildContainerImages=false \
   KIE_TOOLS_BUILD__buildExamples=false \
-    pnpm "$@" build:prod
+    pnpm "$@" --filter '!@kie-tools-core/envelope-bus' build:prod
 else
   # Full build mode
   KIE_TOOLS_BUILD__runTests=false \
