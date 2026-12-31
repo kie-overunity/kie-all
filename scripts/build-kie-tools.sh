@@ -64,20 +64,20 @@ npx tsc -p tsconfig.json
 cd "$TOOLS_DIR"
 
 # Build packages (skip examples and container images)
-# envelope-bus excluded — built above without the failing build:tests step
+# envelope-bus excluded via slice-excludes in pipeline.yaml — overunity applies
+# the negation filter automatically. The manual tsc build above creates dist/.
 #
-# In slice mode, build-level.sh passes --filter flags as script arguments ($@).
-# --workspace-concurrency=1 is REQUIRED in both modes: without it pnpm starts
-# packages concurrently before their dependencies' dist/ exists, causing cascading
+# --workspace-concurrency=1 is REQUIRED: without it pnpm starts packages
+# concurrently before their dependencies' dist/ exists, causing cascading
 # "Cannot find module" errors that look like TypeScript source bugs.
 echo "=== pnpm build ==="
-if echo "$*" | grep -q -- "--filter"; then
-  # Slice mode: use the --filter flags passed by build-level.sh (already includes
-  # --workspace-concurrency=1 from provider_slice_flags in overunity)
+if [ "${OVERUNITY_SLICE_MODE:-}" = "true" ]; then
+  # Slice mode: overunity exports OVERUNITY_SLICE_FILTERS with --filter flags
+  # and slice-excludes (like envelope-bus) already applied.
   KIE_TOOLS_BUILD__runTests=false \
   KIE_TOOLS_BUILD__buildContainerImages=false \
   KIE_TOOLS_BUILD__buildExamples=false \
-    pnpm "$@" --filter '!@kie-tools-core/envelope-bus' build:prod
+    pnpm $OVERUNITY_SLICE_FILTERS build:prod
 else
   # Full build mode
   KIE_TOOLS_BUILD__runTests=false \

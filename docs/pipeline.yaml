@@ -23,6 +23,8 @@ levels:
   # are installed to ~/.m2 by overunity's standard artifact sweep/install.
   slices: 6
   provider: pnpm
+  slice-excludes:
+  - "@kie-tools-core/envelope-bus"
   slice-pins:
     packages/dmn-editor-standalone: a   # 5m38s — leaf, correctly isolated in slice-a
     packages/kie-sandbox-helm-chart: c  # 5m48s — was bottleneck in slice-a, slice-c is lighter
