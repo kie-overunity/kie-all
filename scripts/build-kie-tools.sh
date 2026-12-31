@@ -41,6 +41,11 @@ export DROOLS_AND_KOGITO_LOCAL_M2_REPO="$HOME/.m2/repository"
 # Packages read this via $(build-env quarkus.build --not) in their build:prod scripts.
 export KIE_TOOLS_BUILD__quarkusBuild=false
 
+# Override incubator-kie-tools' hardcoded kogito version (10.3.0 release) to match
+# incubator-kie's SNAPSHOT POMs. Without this, maven-base injects 10.3.0 into its
+# pom.xml and tries to resolve BOMs from Central where they don't exist.
+export KOGITO_RUNTIME_version=10.3.0-SNAPSHOT
+
 
 # Install all workspace packages.
 # drools-and-kogito exits early: KOGITO_RUNTIME_version=10.3.0-SNAPSHOT does not end
