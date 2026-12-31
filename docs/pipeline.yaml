@@ -21,7 +21,7 @@ levels:
   # No artifact-install targets: drools-and-kogito exits early (non-local version
   # guard) and never reads dist/1st-party-m2/repository. KIE artifacts from L1
   # are installed to ~/.m2 by overunity's standard artifact sweep/install.
-  slices: 4
+  slices: 6
   provider: pnpm
   slice-pins:
     packages/dmn-editor-standalone: a   # 5m38s — leaf, correctly isolated in slice-a
