@@ -20,7 +20,7 @@ MODULE_COUNT=$(echo "$QUARKUS_MODULES" | tr ',' '\n' | wc -l | tr -d ' ')
 echo "=== augment-assemble: $MODULE_COUNT Quarkus modules (scoped, not full reactor) ==="
 
 mvn -f "$REPO_DIR/pom.xml" -fae -T 1C \
-  -pl "$QUARKUS_MODULES" \
+  -pl "$QUARKUS_MODULES" -am \
   -DskipTests -DskipITs \
   -Dinvoker.skip=true -Darchetype.test.skip=true -Denforcer.skip=true \
   -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true \
