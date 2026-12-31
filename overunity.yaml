@@ -32,6 +32,7 @@ build:
   warm-playwright: true
   extra-cache-path: ~/.cache/ms-playwright
   extra-cache-key: kie-playwright-browsers
+  snapshot-artifact: false
 
   # helm-docs binary — needed by runtime-tools-consoles-helm-chart install script.
   # Downloaded once in warm-cache, restored to /usr/local/bin before L2 Build step.
