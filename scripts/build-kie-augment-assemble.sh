@@ -12,15 +12,35 @@ set -euo pipefail
 
 REPO_DIR="incubator-kie"
 
-# Discover modules with quarkus-maven-plugin — these need augmentation.
-# Everything else is already compiled and installed by L1.
+# Discover modules with quarkus-maven-plugin that are IN the Maven reactor.
+# glob finds all POMs on disk, but some aren't wired into any parent POM
+# (orphaned modules). Maven rejects them with "Could not find the selected
+# project in the reactor". Filter by walking the <modules> tree from root.
 QUARKUS_MODULES=$(python3 -I -c "
 import xml.etree.ElementTree as ET
 import os, glob
 ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
-mods = []
+
+def walk_reactor(root_dir, base):
+    pom = os.path.join(root_dir, 'pom.xml')
+    if not os.path.isfile(pom):
+        return
+    tree = ET.parse(pom)
+    root = tree.getroot()
+    mods = root.findall('m:modules/m:module', ns)
+    if not mods:
+        yield os.path.relpath(root_dir, base)
+    else:
+        for m in mods:
+            yield from walk_reactor(os.path.join(root_dir, m.text), base)
+
+reactor = set(walk_reactor('$REPO_DIR', '$REPO_DIR'))
+quarkus = []
 for pom in glob.glob(os.path.join('$REPO_DIR', '**', 'pom.xml'), recursive=True):
     if 'target/' in pom:
+        continue
+    rel = os.path.relpath(os.path.dirname(pom), '$REPO_DIR')
+    if rel not in reactor:
         continue
     try:
         tree = ET.parse(pom)
@@ -30,11 +50,11 @@ for pom in glob.glob(os.path.join('$REPO_DIR', '**', 'pom.xml'), recursive=True)
         for plugin in root.findall('.//m:plugin', ns):
             aid = plugin.find('m:artifactId', ns)
             if aid is not None and 'quarkus-maven-plugin' in (aid.text or ''):
-                mods.append(os.path.relpath(os.path.dirname(pom), '$REPO_DIR'))
+                quarkus.append(rel)
                 break
     except Exception:
         pass
-print(','.join(sorted(mods)))
+print(','.join(sorted(quarkus)))
 ")
 
 MODULE_COUNT=$(echo "$QUARKUS_MODULES" | tr ',' '\n' | wc -l | tr -d ' ')
