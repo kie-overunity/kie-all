@@ -75,17 +75,23 @@ cd "$TOOLS_DIR"
 # --workspace-concurrency=1 is REQUIRED: without it pnpm starts packages
 # concurrently before their dependencies' dist/ exists, causing cascading
 # "Cannot find module" errors that look like TypeScript source bugs.
-echo "=== pnpm build ==="
+# Mode-driven flags: compile skips packaging and tests; full includes everything.
+BUILD_MODE="${OVERUNITY_BUILD_MODE:-compile}"
+CONTAINER_IMAGES=false
+RUN_TESTS=false
+if [ "$BUILD_MODE" != "compile" ]; then
+  CONTAINER_IMAGES=true
+  RUN_TESTS=true
+fi
+
+echo "=== pnpm build (mode=$BUILD_MODE, containers=$CONTAINER_IMAGES, tests=$RUN_TESTS) ==="
 if [ "${OVERUNITY_SLICE_MODE:-}" = "true" ]; then
-  # Slice mode: overunity exports OVERUNITY_SLICE_FILTERS with --filter flags
-  # and slice-excludes (like envelope-bus) already applied.
-  KIE_TOOLS_BUILD__runTests=false \
-  KIE_TOOLS_BUILD__buildContainerImages=false \
+  KIE_TOOLS_BUILD__runTests=$RUN_TESTS \
+  KIE_TOOLS_BUILD__buildContainerImages=$CONTAINER_IMAGES \
     pnpm $OVERUNITY_SLICE_FILTERS build:prod
 else
-  # Full build mode
-  KIE_TOOLS_BUILD__runTests=false \
-  KIE_TOOLS_BUILD__buildContainerImages=false \
+  KIE_TOOLS_BUILD__runTests=$RUN_TESTS \
+  KIE_TOOLS_BUILD__buildContainerImages=$CONTAINER_IMAGES \
     pnpm -r --filter './packages/**' --filter '!@kie-tools-core/envelope-bus' --workspace-concurrency=1 build:prod
 fi
 
