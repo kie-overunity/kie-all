@@ -37,9 +37,9 @@ DROOLS_DIST="$TOOLS_DIR/packages/drools-and-kogito/dist/1st-party-m2/repository"
 # exits early (non-local version) and L1 installs the JARs there via artifact sweep.
 export DROOLS_AND_KOGITO_LOCAL_M2_REPO="$HOME/.m2/repository"
 
-# Skip Quarkus augmentation in compile-only CI — deployment JARs are unavailable.
-# Packages read this via $(build-env quarkus.build --not) in their build:prod scripts.
-export KIE_TOOLS_BUILD__quarkusBuild=false
+# Quarkus augmentation enabled — 4 packages (jbpm-quarkus-devui, extended-services-java,
+# dev-deployment-quarkus-blank-app, jbpm-spring-boot-dev-console) run standalone mvn builds
+# that resolve deps from ~/.m2 (populated by L1). No dependency on augment-assemble.
 
 # Override incubator-kie-tools' hardcoded kogito version (10.3.0 release) to match
 # incubator-kie's SNAPSHOT POMs. Without this, maven-base injects 10.3.0 into its
@@ -81,13 +81,11 @@ if [ "${OVERUNITY_SLICE_MODE:-}" = "true" ]; then
   # and slice-excludes (like envelope-bus) already applied.
   KIE_TOOLS_BUILD__runTests=false \
   KIE_TOOLS_BUILD__buildContainerImages=false \
-  KIE_TOOLS_BUILD__buildExamples=false \
     pnpm $OVERUNITY_SLICE_FILTERS build:prod
 else
   # Full build mode
   KIE_TOOLS_BUILD__runTests=false \
   KIE_TOOLS_BUILD__buildContainerImages=false \
-  KIE_TOOLS_BUILD__buildExamples=false \
     pnpm -r --filter './packages/**' --filter '!@kie-tools-core/envelope-bus' --workspace-concurrency=1 build:prod
 fi
 
