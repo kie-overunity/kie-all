@@ -26,7 +26,7 @@ build:
   # -am -pl from the root POM instead (the proper approach for submodule repos).
   extra-warm-commands:
     - "git submodule update --init --depth 1 incubator-kie 2>&1 | tail -1 && mvn -f incubator-kie/pom.xml -am -DskipTests -DskipITs -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true -ntp -q install -pl bom/kie-core-bom,bom/drools-bom,bom/kie-efesto-bom,bom/kie-dmn-bom,bom/kie-pmml-bom,kie-parent-drools,kogito-runtimes-parent,kogito-build/kogito-build-parent,kogito-build/kogito-kie-bom,kogito-bom,kogito-quarkus/bom,kogito-apps-bom,kogito-apps-build-parent,kogito-apps-parent,kogito-springboot/bom,kogito-apps-quarkus/kogito-apps-quarkus-bom,kogito-apps-springboot/kogito-apps-springboot-bom"
-    - "git submodule update --init --depth 1 incubator-kie-tools 2>&1 | tail -1"
+    - "git clone --depth 1 --filter=blob:none --sparse https://github.com/kie-overunity/incubator-kie-tools.git /tmp/kie-tools-poms 2>&1 | tail -1 && git -C /tmp/kie-tools-poms sparse-checkout set packages/jbpm-quarkus-devui packages/extended-services-java packages/dev-deployment-quarkus-blank-app packages/jbpm-spring-boot-dev-console && ln -sf /tmp/kie-tools-poms incubator-kie-tools"
 
   # Maven deps for pnpm Quarkus packages — these run standalone mvn builds
   # during L2 pnpm slices. Without warming, L2 would download from Central,
