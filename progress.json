@@ -1,1 +1,956 @@
-{"current": null, "history": [{"run_id": 53275077860, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53275077860", "commit": "4b77e9a", "conclusion": "failure", "started": "2027-01-02T08:56:21Z", "ended": "2027-01-02T09:39:52Z", "duration_s": 2611, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T08:56:21Z", "level": 0, "ended": "2027-01-02T09:39:52Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53275077860", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53275077860", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "4b77e9ac5288cf563b04228b918c4f8445d5e52e", "vcs.ref.head.name": "main"}, {"run_id": 53269836493, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53269836493", "commit": "4b77e9a", "conclusion": "failure", "started": "2027-01-02T08:04:58Z", "ended": "2027-01-02T08:44:00Z", "duration_s": 2342, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T08:04:58Z", "level": 0, "ended": "2027-01-02T08:44:00Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53269836493", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53269836493", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "4b77e9ac5288cf563b04228b918c4f8445d5e52e", "vcs.ref.head.name": "main"}, {"run_id": 53267722646, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53267722646", "commit": "9f44cc8", "conclusion": "failure", "started": "2027-01-02T07:43:22Z", "ended": "2027-01-02T07:58:26Z", "duration_s": 904, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T07:43:22Z", "level": 0, "ended": "2027-01-02T07:58:26Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53267722646", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53267722646", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c", "vcs.ref.head.name": "main"}, {"run_id": 53265513600, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53265513600", "commit": "9f44cc8", "conclusion": "failure", "started": "2027-01-02T07:21:08Z", "ended": "2027-01-02T07:36:45Z", "duration_s": 937, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T07:21:08Z", "level": 0, "ended": "2027-01-02T07:36:45Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53265513600", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53265513600", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c", "vcs.ref.head.name": "main"}, {"run_id": 53260891392, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53260891392", "commit": "9f44cc8", "conclusion": "failure", "started": "2027-01-02T06:35:20Z", "ended": "2027-01-02T07:15:06Z", "duration_s": 2386, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T06:35:20Z", "level": 0, "ended": "2027-01-02T07:15:06Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53260891392", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53260891392", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c", "vcs.ref.head.name": "main"}, {"run_id": 53256133773, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53256133773", "commit": "9f44cc8", "conclusion": "failure", "started": "2027-01-02T05:49:18Z", "ended": "2027-01-02T06:24:10Z", "duration_s": 2092, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T05:49:18Z", "level": 0, "ended": "2027-01-02T06:24:10Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53256133773", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53256133773", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c", "vcs.ref.head.name": "main"}, {"run_id": 53255903859, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53255903859", "commit": "9f44cc8", "conclusion": "cancelled", "started": "2027-01-02T05:46:58Z", "ended": "2027-01-02T05:48:57Z", "duration_s": 119, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "cancelled", "started": "2027-01-02T05:46:58Z", "level": 0, "ended": "2027-01-02T05:48:57Z"}], "cicd.pipeline.result": "cancellation", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53255903859", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53255903859", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c", "vcs.ref.head.name": "main"}, {"run_id": 53254033113, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53254033113", "commit": "9f44cc8", "conclusion": "failure", "started": "2027-01-02T05:30:54Z", "ended": "2027-01-02T05:43:12Z", "duration_s": 738, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T05:30:54Z", "level": 0, "ended": "2027-01-02T05:43:12Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53254033113", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53254033113", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c", "vcs.ref.head.name": "main"}, {"run_id": 53250824986, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53250824986", "commit": "9f44cc8", "conclusion": "cancelled", "started": "2027-01-02T04:58:39Z", "ended": "2027-01-02T05:25:30Z", "duration_s": 1611, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "cancelled", "started": "2027-01-02T04:58:39Z", "level": 0, "ended": "2027-01-02T05:25:30Z"}], "cicd.pipeline.result": "cancellation", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53250824986", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53250824986", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c", "vcs.ref.head.name": "main"}, {"run_id": 53249410213, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53249410213", "commit": "9f44cc8", "conclusion": "cancelled", "started": "2027-01-02T04:40:58Z", "ended": "2027-01-02T04:54:29Z", "duration_s": 811, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "cancelled", "started": "2027-01-02T04:40:58Z", "level": 0, "ended": "2027-01-02T04:54:29Z"}], "cicd.pipeline.result": "cancellation", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53249410213", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53249410213", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c", "vcs.ref.head.name": "main"}, {"run_id": 53247523377, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53247523377", "commit": "9f44cc8", "conclusion": "failure", "started": "2027-01-02T04:21:46Z", "ended": "2027-01-02T04:36:32Z", "duration_s": 886, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T04:21:46Z", "level": 0, "ended": "2027-01-02T04:36:32Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53247523377", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53247523377", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c", "vcs.ref.head.name": "main"}, {"run_id": 53243515654, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53243515654", "commit": "9f44cc8", "conclusion": "failure", "started": "2027-01-02T03:42:08Z", "ended": "2027-01-02T04:15:05Z", "duration_s": 1977, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T03:42:08Z", "level": 0, "ended": "2027-01-02T04:15:05Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53243515654", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53243515654", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c", "vcs.ref.head.name": "main"}, {"run_id": 53240430723, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53240430723", "commit": "7f952c3", "conclusion": "cancelled", "started": "2027-01-02T03:15:52Z", "ended": "2027-01-02T03:28:15Z", "duration_s": 743, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "cancelled", "started": "2027-01-02T03:15:52Z", "level": 0, "ended": "2027-01-02T03:28:15Z"}], "cicd.pipeline.result": "cancellation", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53240430723", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53240430723", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "7f952c3a3491d9f8f3ace61896de1b8262c6053c", "vcs.ref.head.name": "main"}, {"run_id": 53240167287, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53240167287", "commit": "7f952c3", "conclusion": "cancelled", "started": "2027-01-02T03:10:49Z", "ended": "2027-01-02T03:12:26Z", "duration_s": 97, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "cancelled", "started": "2027-01-02T03:10:49Z", "level": 0, "ended": "2027-01-02T03:12:26Z"}], "cicd.pipeline.result": "cancellation", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53240167287", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53240167287", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "7f952c3a3491d9f8f3ace61896de1b8262c6053c", "vcs.ref.head.name": "main"}, {"run_id": 53236094535, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53236094535", "commit": "380c48d", "conclusion": "failure", "started": "2027-01-02T02:30:42Z", "ended": "2027-01-02T03:02:37Z", "duration_s": 1915, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T02:30:42Z", "level": 0, "ended": "2027-01-02T03:02:37Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53236094535", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53236094535", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca", "vcs.ref.head.name": "main"}, {"run_id": 53231441225, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53231441225", "commit": "380c48d", "conclusion": "failure", "started": "2027-01-02T01:46:43Z", "ended": "2027-01-02T02:14:00Z", "duration_s": 1637, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T01:46:43Z", "level": 0, "ended": "2027-01-02T02:14:00Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53231441225", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53231441225", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca", "vcs.ref.head.name": "main"}, {"run_id": 53226062717, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53226062717", "commit": "380c48d", "conclusion": "failure", "started": "2027-01-02T00:59:30Z", "ended": "2027-01-02T01:41:19Z", "duration_s": 2509, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-02T00:59:30Z", "level": 0, "ended": "2027-01-02T01:41:19Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53226062717", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53226062717", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca", "vcs.ref.head.name": "main"}, {"run_id": 53224123803, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53224123803", "commit": "380c48d", "conclusion": "cancelled", "started": "2027-01-02T00:39:01Z", "ended": "2027-01-02T00:55:55Z", "duration_s": 1014, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "cancelled", "started": "2027-01-02T00:39:01Z", "level": 0, "ended": "2027-01-02T00:55:55Z"}], "cicd.pipeline.result": "cancellation", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53224123803", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53224123803", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca", "vcs.ref.head.name": "main"}, {"run_id": 53218886911, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53218886911", "commit": "380c48d", "conclusion": "failure", "started": "2027-01-01T23:51:47Z", "ended": "2027-01-02T00:29:31Z", "duration_s": 2264, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-01T23:51:47Z", "level": 0, "ended": "2027-01-02T00:29:31Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53218886911", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53218886911", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca", "vcs.ref.head.name": "main"}, {"run_id": 53211923179, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53211923179", "commit": "380c48d", "conclusion": "failure", "started": "2027-01-01T22:50:34Z", "ended": "2027-01-01T23:37:24Z", "duration_s": 2810, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-01T22:50:34Z", "level": 0, "ended": "2027-01-01T23:37:24Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53211923179", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53211923179", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca", "vcs.ref.head.name": "main"}, {"run_id": 53204066464, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53204066464", "commit": "380c48d", "conclusion": "failure", "started": "2027-01-01T21:43:23Z", "ended": "2027-01-01T22:14:59Z", "duration_s": 1896, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-01T21:43:23Z", "level": 0, "ended": "2027-01-01T22:14:59Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53204066464", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53204066464", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca", "vcs.ref.head.name": "main"}, {"run_id": 53197254229, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53197254229", "commit": "380c48d", "conclusion": "failure", "started": "2027-01-01T20:46:19Z", "ended": "2027-01-01T21:16:39Z", "duration_s": 1820, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-01T20:46:19Z", "level": 0, "ended": "2027-01-01T21:16:39Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53197254229", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53197254229", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca", "vcs.ref.head.name": "main"}, {"run_id": 53191764805, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53191764805", "commit": "380c48d", "conclusion": "failure", "started": "2027-01-01T20:01:06Z", "ended": "2027-01-01T20:36:41Z", "duration_s": 2135, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-01T20:01:06Z", "level": 0, "ended": "2027-01-01T20:36:41Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53191764805", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53191764805", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca", "vcs.ref.head.name": "main"}, {"run_id": 53186010557, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53186010557", "commit": "380c48d", "conclusion": "success", "started": "2027-01-01T19:27:17Z", "ended": "2027-01-01T19:55:35Z", "duration_s": 1698, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "success", "started": "2027-01-01T19:27:17Z", "level": 0, "ended": "2027-01-01T19:55:35Z"}], "cicd.pipeline.result": "success", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53186010557", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53186010557", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca", "vcs.ref.head.name": "main"}, {"run_id": 53185990639, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53185990639", "commit": "380c48d", "conclusion": "failure", "started": "2027-01-01T19:12:36Z", "ended": "2027-01-01T19:23:36Z", "duration_s": 660, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "failure", "started": "2027-01-01T19:12:36Z", "level": 0, "ended": "2027-01-01T19:23:36Z"}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53185990639", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53185990639", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca", "vcs.ref.head.name": "main"}, {"run_id": 53158756184, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53158756184", "commit": "03a98c0", "conclusion": "failure", "started": "2027-01-01T15:28:09Z", "ended": "2027-01-01T15:37:48Z", "duration_s": 579, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "pending", "level": 0}], "cicd.pipeline.result": "failure", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53158756184", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53158756184", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "03a98c0f646eb9e574801d15c0849566da526e21", "vcs.ref.head.name": "main"}, {"run_id": 53158130432, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53158130432", "commit": "03a98c0", "conclusion": "cancelled", "started": "2027-01-01T15:22:50Z", "ended": "2027-01-01T15:27:00Z", "duration_s": 250, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "success", "cached": true, "level": 0}], "cicd.pipeline.result": "cancellation", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53158130432", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53158130432", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "03a98c0f646eb9e574801d15c0849566da526e21", "vcs.ref.head.name": "main"}, {"run_id": 53151633782, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53151633782", "commit": "03a98c0", "conclusion": "cancelled", "started": "2027-01-01T14:26:49Z", "ended": "2027-01-01T14:26:58Z", "duration_s": 9, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "cancelled", "started": "2027-01-01T14:26:49Z", "level": 0, "ended": "2027-01-01T14:26:58Z"}], "cicd.pipeline.result": "cancellation", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53151633782", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53151633782", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "03a98c0f646eb9e574801d15c0849566da526e21", "vcs.ref.head.name": "main"}, {"run_id": 53070845342, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53070845342", "commit": "bfb89f9", "conclusion": "success", "started": "2027-01-01T01:42:46Z", "ended": "2027-01-01T01:56:15Z", "duration_s": 809, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "success", "cached": true, "level": 0}], "cicd.pipeline.result": "success", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53070845342", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53070845342", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "bfb89f910108010a96c5a59b52d293b22df985b3", "vcs.ref.head.name": "main"}, {"run_id": 53003526525, "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53003526525", "commit": "bfb89f9", "conclusion": "success", "started": "2026-12-31T16:54:57Z", "ended": "2026-12-31T17:30:10Z", "duration_s": 2113, "total_tests": 0, "total_modules": 0, "total_flaky": 0, "total_warnings": 0, "total_timeouts": 0, "total_heals": 0, "phases": [{"name": "incubator-kie", "status": "success", "started": "2026-12-31T16:54:57Z", "level": 0, "ended": "2026-12-31T17:30:10Z"}], "cicd.pipeline.result": "success", "cicd.pipeline.name": "CI", "cicd.pipeline.run.id": "53003526525", "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53003526525", "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all", "vcs.ref.head.revision": "bfb89f910108010a96c5a59b52d293b22df985b3", "vcs.ref.head.name": "main"}], "_archives": [], "topology_yaml": "levels:\n- id: L1\n  timeout: 30\n  stacks:\n  - repos:\n    - incubator-kie\n    name: incubator-kie\n  level-flags: -T 1C -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true\n    -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true\n    -Dsurefire.redirectTestOutputToFile=true -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true\n    -Dquarkus.container-image.build=false -Dmaven.assembly.skip=true\n- id: L2\n  depends-on:\n  - L1\n  timeout: 60\n  stacks: []\n  repos:\n  - incubator-kie-tools\n  build-cmd:\n    incubator-kie-tools: bash scripts/build-kie-tools.sh\n  # No artifact-install targets: drools-and-kogito exits early (non-local version\n  # guard) and never reads dist/1st-party-m2/repository. KIE artifacts from L1\n  # are installed to ~/.m2 by overunity's standard artifact sweep/install.\n  slices: 6\n  provider: pnpm\n  slice-excludes:\n  - \"@kie-tools-core/envelope-bus\"\n  slice-pins:\n    packages/dmn-editor-standalone: a   # 5m38s \u2014 leaf, correctly isolated in slice-a\n    packages/kie-sandbox-helm-chart: c  # 5m48s \u2014 was bottleneck in slice-a, slice-c is lighter\n    # bpmn-editor-standalone removed: it leaks into slice-a transitively (dependency of\n    # something in slice-a), so pinning to slice-d only adds a redundant build there.\n  extra-stacks:\n  - repos:\n    - incubator-kie\n    name: incubator-kie-augment-assemble\n    provider: maven\n    build-cmd:\n      incubator-kie: bash scripts/build-kie-augment-assemble.sh\n- id: L3\n  mode: test\n  # depends-on-runners at the level: each test slice becomes a runner-slot\n  # depending on augment+assemble. Slices start at ~17m (not ~27m after pnpm).\n  depends-on-runners:\n  - incubator-kie-augment-assemble\n  timeout: 60\n  repos:\n  - incubator-kie\n  slices: 4\n  provider: maven\n  # -fae is built into provider_test_cmd; skip integration tests and slow\n  # static-analysis tools \u2014 this level is unit tests only.\n  level-flags: -DskipITs=true -Dsurefire.redirectTestOutputToFile=true -Dcheckstyle.skip=true\n    -Dformatter.skip=true -Darchunit.skip=true -Denforcer.skip=true\n    -Dinvoker.skip=true -Darchetype.test.skip=true\n- id: L4\n  mode: test\n  depends-on:\n  - L2\n  timeout: 60\n  repos:\n  - incubator-kie-tools\n  slices: 4\n  provider: pnpm\n"}
+{
+  "current": {
+    "run_id": 53280799375,
+    "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53280799375",
+    "commit": "4b77e9a",
+    "started": "2027-01-02T09:51:24Z",
+    "resume_from": null,
+    "retry_count": 0,
+    "build_mode": "compile",
+    "source_run_id": null,
+    "phases": [
+      {
+        "name": "incubator-kie",
+        "status": "in_progress",
+        "started": "2027-01-02T09:51:24Z",
+        "level": 0
+      }
+    ],
+    "cicd.pipeline.name": "CI",
+    "cicd.pipeline.run.id": "53280799375",
+    "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53280799375",
+    "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+    "vcs.ref.head.revision": "4b77e9ac5288cf563b04228b918c4f8445d5e52e",
+    "vcs.ref.head.name": "main"
+  },
+  "history": [
+    {
+      "run_id": 53275077860,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53275077860",
+      "commit": "4b77e9a",
+      "conclusion": "failure",
+      "started": "2027-01-02T08:56:21Z",
+      "ended": "2027-01-02T09:39:52Z",
+      "duration_s": 2611,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T08:56:21Z",
+          "level": 0,
+          "ended": "2027-01-02T09:39:52Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53275077860",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53275077860",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "4b77e9ac5288cf563b04228b918c4f8445d5e52e",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53269836493,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53269836493",
+      "commit": "4b77e9a",
+      "conclusion": "failure",
+      "started": "2027-01-02T08:04:58Z",
+      "ended": "2027-01-02T08:44:00Z",
+      "duration_s": 2342,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T08:04:58Z",
+          "level": 0,
+          "ended": "2027-01-02T08:44:00Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53269836493",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53269836493",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "4b77e9ac5288cf563b04228b918c4f8445d5e52e",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53267722646,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53267722646",
+      "commit": "9f44cc8",
+      "conclusion": "failure",
+      "started": "2027-01-02T07:43:22Z",
+      "ended": "2027-01-02T07:58:26Z",
+      "duration_s": 904,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T07:43:22Z",
+          "level": 0,
+          "ended": "2027-01-02T07:58:26Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53267722646",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53267722646",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53265513600,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53265513600",
+      "commit": "9f44cc8",
+      "conclusion": "failure",
+      "started": "2027-01-02T07:21:08Z",
+      "ended": "2027-01-02T07:36:45Z",
+      "duration_s": 937,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T07:21:08Z",
+          "level": 0,
+          "ended": "2027-01-02T07:36:45Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53265513600",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53265513600",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53260891392,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53260891392",
+      "commit": "9f44cc8",
+      "conclusion": "failure",
+      "started": "2027-01-02T06:35:20Z",
+      "ended": "2027-01-02T07:15:06Z",
+      "duration_s": 2386,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T06:35:20Z",
+          "level": 0,
+          "ended": "2027-01-02T07:15:06Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53260891392",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53260891392",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53256133773,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53256133773",
+      "commit": "9f44cc8",
+      "conclusion": "failure",
+      "started": "2027-01-02T05:49:18Z",
+      "ended": "2027-01-02T06:24:10Z",
+      "duration_s": 2092,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T05:49:18Z",
+          "level": 0,
+          "ended": "2027-01-02T06:24:10Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53256133773",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53256133773",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53255903859,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53255903859",
+      "commit": "9f44cc8",
+      "conclusion": "cancelled",
+      "started": "2027-01-02T05:46:58Z",
+      "ended": "2027-01-02T05:48:57Z",
+      "duration_s": 119,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "cancelled",
+          "started": "2027-01-02T05:46:58Z",
+          "level": 0,
+          "ended": "2027-01-02T05:48:57Z"
+        }
+      ],
+      "cicd.pipeline.result": "cancellation",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53255903859",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53255903859",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53254033113,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53254033113",
+      "commit": "9f44cc8",
+      "conclusion": "failure",
+      "started": "2027-01-02T05:30:54Z",
+      "ended": "2027-01-02T05:43:12Z",
+      "duration_s": 738,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T05:30:54Z",
+          "level": 0,
+          "ended": "2027-01-02T05:43:12Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53254033113",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53254033113",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53250824986,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53250824986",
+      "commit": "9f44cc8",
+      "conclusion": "cancelled",
+      "started": "2027-01-02T04:58:39Z",
+      "ended": "2027-01-02T05:25:30Z",
+      "duration_s": 1611,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "cancelled",
+          "started": "2027-01-02T04:58:39Z",
+          "level": 0,
+          "ended": "2027-01-02T05:25:30Z"
+        }
+      ],
+      "cicd.pipeline.result": "cancellation",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53250824986",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53250824986",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53249410213,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53249410213",
+      "commit": "9f44cc8",
+      "conclusion": "cancelled",
+      "started": "2027-01-02T04:40:58Z",
+      "ended": "2027-01-02T04:54:29Z",
+      "duration_s": 811,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "cancelled",
+          "started": "2027-01-02T04:40:58Z",
+          "level": 0,
+          "ended": "2027-01-02T04:54:29Z"
+        }
+      ],
+      "cicd.pipeline.result": "cancellation",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53249410213",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53249410213",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53247523377,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53247523377",
+      "commit": "9f44cc8",
+      "conclusion": "failure",
+      "started": "2027-01-02T04:21:46Z",
+      "ended": "2027-01-02T04:36:32Z",
+      "duration_s": 886,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T04:21:46Z",
+          "level": 0,
+          "ended": "2027-01-02T04:36:32Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53247523377",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53247523377",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53243515654,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53243515654",
+      "commit": "9f44cc8",
+      "conclusion": "failure",
+      "started": "2027-01-02T03:42:08Z",
+      "ended": "2027-01-02T04:15:05Z",
+      "duration_s": 1977,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T03:42:08Z",
+          "level": 0,
+          "ended": "2027-01-02T04:15:05Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53243515654",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53243515654",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "9f44cc89d1213c9b7d1db55e08e262589d1dca2c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53240430723,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53240430723",
+      "commit": "7f952c3",
+      "conclusion": "cancelled",
+      "started": "2027-01-02T03:15:52Z",
+      "ended": "2027-01-02T03:28:15Z",
+      "duration_s": 743,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "cancelled",
+          "started": "2027-01-02T03:15:52Z",
+          "level": 0,
+          "ended": "2027-01-02T03:28:15Z"
+        }
+      ],
+      "cicd.pipeline.result": "cancellation",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53240430723",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53240430723",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "7f952c3a3491d9f8f3ace61896de1b8262c6053c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53240167287,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53240167287",
+      "commit": "7f952c3",
+      "conclusion": "cancelled",
+      "started": "2027-01-02T03:10:49Z",
+      "ended": "2027-01-02T03:12:26Z",
+      "duration_s": 97,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "cancelled",
+          "started": "2027-01-02T03:10:49Z",
+          "level": 0,
+          "ended": "2027-01-02T03:12:26Z"
+        }
+      ],
+      "cicd.pipeline.result": "cancellation",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53240167287",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53240167287",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "7f952c3a3491d9f8f3ace61896de1b8262c6053c",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53236094535,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53236094535",
+      "commit": "380c48d",
+      "conclusion": "failure",
+      "started": "2027-01-02T02:30:42Z",
+      "ended": "2027-01-02T03:02:37Z",
+      "duration_s": 1915,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T02:30:42Z",
+          "level": 0,
+          "ended": "2027-01-02T03:02:37Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53236094535",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53236094535",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53231441225,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53231441225",
+      "commit": "380c48d",
+      "conclusion": "failure",
+      "started": "2027-01-02T01:46:43Z",
+      "ended": "2027-01-02T02:14:00Z",
+      "duration_s": 1637,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T01:46:43Z",
+          "level": 0,
+          "ended": "2027-01-02T02:14:00Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53231441225",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53231441225",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53226062717,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53226062717",
+      "commit": "380c48d",
+      "conclusion": "failure",
+      "started": "2027-01-02T00:59:30Z",
+      "ended": "2027-01-02T01:41:19Z",
+      "duration_s": 2509,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-02T00:59:30Z",
+          "level": 0,
+          "ended": "2027-01-02T01:41:19Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53226062717",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53226062717",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53224123803,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53224123803",
+      "commit": "380c48d",
+      "conclusion": "cancelled",
+      "started": "2027-01-02T00:39:01Z",
+      "ended": "2027-01-02T00:55:55Z",
+      "duration_s": 1014,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "cancelled",
+          "started": "2027-01-02T00:39:01Z",
+          "level": 0,
+          "ended": "2027-01-02T00:55:55Z"
+        }
+      ],
+      "cicd.pipeline.result": "cancellation",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53224123803",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53224123803",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53218886911,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53218886911",
+      "commit": "380c48d",
+      "conclusion": "failure",
+      "started": "2027-01-01T23:51:47Z",
+      "ended": "2027-01-02T00:29:31Z",
+      "duration_s": 2264,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-01T23:51:47Z",
+          "level": 0,
+          "ended": "2027-01-02T00:29:31Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53218886911",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53218886911",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53211923179,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53211923179",
+      "commit": "380c48d",
+      "conclusion": "failure",
+      "started": "2027-01-01T22:50:34Z",
+      "ended": "2027-01-01T23:37:24Z",
+      "duration_s": 2810,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-01T22:50:34Z",
+          "level": 0,
+          "ended": "2027-01-01T23:37:24Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53211923179",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53211923179",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53204066464,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53204066464",
+      "commit": "380c48d",
+      "conclusion": "failure",
+      "started": "2027-01-01T21:43:23Z",
+      "ended": "2027-01-01T22:14:59Z",
+      "duration_s": 1896,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-01T21:43:23Z",
+          "level": 0,
+          "ended": "2027-01-01T22:14:59Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53204066464",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53204066464",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53197254229,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53197254229",
+      "commit": "380c48d",
+      "conclusion": "failure",
+      "started": "2027-01-01T20:46:19Z",
+      "ended": "2027-01-01T21:16:39Z",
+      "duration_s": 1820,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-01T20:46:19Z",
+          "level": 0,
+          "ended": "2027-01-01T21:16:39Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53197254229",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53197254229",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53191764805,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53191764805",
+      "commit": "380c48d",
+      "conclusion": "failure",
+      "started": "2027-01-01T20:01:06Z",
+      "ended": "2027-01-01T20:36:41Z",
+      "duration_s": 2135,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-01T20:01:06Z",
+          "level": 0,
+          "ended": "2027-01-01T20:36:41Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53191764805",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53191764805",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53186010557,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53186010557",
+      "commit": "380c48d",
+      "conclusion": "success",
+      "started": "2027-01-01T19:27:17Z",
+      "ended": "2027-01-01T19:55:35Z",
+      "duration_s": 1698,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "success",
+          "started": "2027-01-01T19:27:17Z",
+          "level": 0,
+          "ended": "2027-01-01T19:55:35Z"
+        }
+      ],
+      "cicd.pipeline.result": "success",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53186010557",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53186010557",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53185990639,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53185990639",
+      "commit": "380c48d",
+      "conclusion": "failure",
+      "started": "2027-01-01T19:12:36Z",
+      "ended": "2027-01-01T19:23:36Z",
+      "duration_s": 660,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "failure",
+          "started": "2027-01-01T19:12:36Z",
+          "level": 0,
+          "ended": "2027-01-01T19:23:36Z"
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53185990639",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53185990639",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "380c48d4c7cdef535785d3d09db946d673bbf1ca",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53158756184,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53158756184",
+      "commit": "03a98c0",
+      "conclusion": "failure",
+      "started": "2027-01-01T15:28:09Z",
+      "ended": "2027-01-01T15:37:48Z",
+      "duration_s": 579,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "pending",
+          "level": 0
+        }
+      ],
+      "cicd.pipeline.result": "failure",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53158756184",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53158756184",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "03a98c0f646eb9e574801d15c0849566da526e21",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53158130432,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53158130432",
+      "commit": "03a98c0",
+      "conclusion": "cancelled",
+      "started": "2027-01-01T15:22:50Z",
+      "ended": "2027-01-01T15:27:00Z",
+      "duration_s": 250,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "success",
+          "cached": true,
+          "level": 0
+        }
+      ],
+      "cicd.pipeline.result": "cancellation",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53158130432",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53158130432",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "03a98c0f646eb9e574801d15c0849566da526e21",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53151633782,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53151633782",
+      "commit": "03a98c0",
+      "conclusion": "cancelled",
+      "started": "2027-01-01T14:26:49Z",
+      "ended": "2027-01-01T14:26:58Z",
+      "duration_s": 9,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "cancelled",
+          "started": "2027-01-01T14:26:49Z",
+          "level": 0,
+          "ended": "2027-01-01T14:26:58Z"
+        }
+      ],
+      "cicd.pipeline.result": "cancellation",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53151633782",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53151633782",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "03a98c0f646eb9e574801d15c0849566da526e21",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53070845342,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53070845342",
+      "commit": "bfb89f9",
+      "conclusion": "success",
+      "started": "2027-01-01T01:42:46Z",
+      "ended": "2027-01-01T01:56:15Z",
+      "duration_s": 809,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "success",
+          "cached": true,
+          "level": 0
+        }
+      ],
+      "cicd.pipeline.result": "success",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53070845342",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53070845342",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "bfb89f910108010a96c5a59b52d293b22df985b3",
+      "vcs.ref.head.name": "main"
+    },
+    {
+      "run_id": 53003526525,
+      "run_url": "https://github.com/kie-overunity/kie-all/actions/runs/53003526525",
+      "commit": "bfb89f9",
+      "conclusion": "success",
+      "started": "2026-12-31T16:54:57Z",
+      "ended": "2026-12-31T17:30:10Z",
+      "duration_s": 2113,
+      "total_tests": 0,
+      "total_modules": 0,
+      "total_flaky": 0,
+      "total_warnings": 0,
+      "total_timeouts": 0,
+      "total_heals": 0,
+      "phases": [
+        {
+          "name": "incubator-kie",
+          "status": "success",
+          "started": "2026-12-31T16:54:57Z",
+          "level": 0,
+          "ended": "2026-12-31T17:30:10Z"
+        }
+      ],
+      "cicd.pipeline.result": "success",
+      "cicd.pipeline.name": "CI",
+      "cicd.pipeline.run.id": "53003526525",
+      "cicd.pipeline.run.url.full": "https://github.com/kie-overunity/kie-all/actions/runs/53003526525",
+      "vcs.repository.url.full": "https://github.com/kie-overunity/kie-all",
+      "vcs.ref.head.revision": "bfb89f910108010a96c5a59b52d293b22df985b3",
+      "vcs.ref.head.name": "main"
+    }
+  ],
+  "_archives": [],
+  "topology_yaml": "levels:\n- id: L1\n  timeout: 30\n  stacks:\n  - repos:\n    - incubator-kie\n    name: incubator-kie\n  level-flags: -T 1C -DskipTests -DskipITs -Dinvoker.skip=true -Darchetype.test.skip=true\n    -Denforcer.skip=true -Dcheckstyle.skip=true -Dformatter.skip=true -Darchunit.skip=true\n    -Dsurefire.redirectTestOutputToFile=true -Dquarkus.build.skip=true -Dquarkus.generate-code.skip=true\n    -Dquarkus.container-image.build=false -Dmaven.assembly.skip=true\n- id: L2\n  depends-on:\n  - L1\n  timeout: 60\n  stacks: []\n  repos:\n  - incubator-kie-tools\n  build-cmd:\n    incubator-kie-tools: bash scripts/build-kie-tools.sh\n  # No artifact-install targets: drools-and-kogito exits early (non-local version\n  # guard) and never reads dist/1st-party-m2/repository. KIE artifacts from L1\n  # are installed to ~/.m2 by overunity's standard artifact sweep/install.\n  slices: 6\n  provider: pnpm\n  slice-excludes:\n  - \"@kie-tools-core/envelope-bus\"\n  slice-pins:\n    packages/dmn-editor-standalone: a   # 5m38s \u2014 leaf, correctly isolated in slice-a\n    packages/kie-sandbox-helm-chart: c  # 5m48s \u2014 was bottleneck in slice-a, slice-c is lighter\n    # bpmn-editor-standalone removed: it leaks into slice-a transitively (dependency of\n    # something in slice-a), so pinning to slice-d only adds a redundant build there.\n  extra-stacks:\n  - repos:\n    - incubator-kie\n    name: incubator-kie-augment-assemble\n    provider: maven\n    build-cmd:\n      incubator-kie: bash scripts/build-kie-augment-assemble.sh\n- id: L3\n  mode: test\n  # depends-on-runners at the level: each test slice becomes a runner-slot\n  # depending on augment+assemble. Slices start at ~17m (not ~27m after pnpm).\n  depends-on-runners:\n  - incubator-kie-augment-assemble\n  timeout: 60\n  repos:\n  - incubator-kie\n  slices: 4\n  provider: maven\n  # -fae is built into provider_test_cmd; skip integration tests and slow\n  # static-analysis tools \u2014 this level is unit tests only.\n  level-flags: -DskipITs=true -Dsurefire.redirectTestOutputToFile=true -Dcheckstyle.skip=true\n    -Dformatter.skip=true -Darchunit.skip=true -Denforcer.skip=true\n    -Dinvoker.skip=true -Darchetype.test.skip=true\n- id: L4\n  mode: test\n  depends-on:\n  - L2\n  timeout: 60\n  repos:\n  - incubator-kie-tools\n  slices: 4\n  provider: pnpm\n"
+}
