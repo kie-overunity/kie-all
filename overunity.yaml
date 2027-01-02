@@ -32,7 +32,10 @@ build:
   warm-playwright: true
   extra-cache-path: ~/.cache/ms-playwright
   extra-cache-key: kie-playwright-browsers
-  snapshot-artifact: false
+  # snapshot-artifact: project JARs only (~200 MB when warm cache is complete).
+  # Was disabled (#177) because it uploaded 4.7 GB — that was caused by
+  # incomplete warm cache (go-offline skipped due to step ordering bug).
+  snapshot-artifact: true
 
   # helm-docs binary — needed by runtime-tools-consoles-helm-chart install script.
   # Downloaded once in warm-cache, restored to /usr/local/bin before L2 Build step.
