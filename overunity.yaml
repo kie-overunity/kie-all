@@ -43,6 +43,9 @@ build:
     - name: helm-docs
       url: https://github.com/norwoodj/helm-docs/releases/download/v1.13.1/helm-docs_1.13.1_Linux_x86_64.tar.gz
       extract: helm-docs
+    - name: apache-maven
+      url: https://archive.apache.org/dist/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.zip
+      dest: ~/.m2/wrapper/dists
       dest: /usr/local/bin
 
 pipeline: docs/pipeline.yaml
